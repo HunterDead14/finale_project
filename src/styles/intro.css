@@ -1,0 +1,627 @@
+.intro-root {
+  position: fixed;
+  inset: 0;
+  z-index: 130;
+  background-color: var(--bg);
+  transition: opacity 150ms ease;
+}
+
+.intro-root.is-skipping {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.intro {
+  --parallax-x: 0px;
+  --parallax-y: 0px;
+
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* ── Panels (two clipped copies of the scene) ── */
+.intro-panel {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background-color: var(--bg);
+  transition: transform 680ms var(--ease-atelier) 80ms;
+  will-change: transform;
+}
+
+.intro-panel--left {
+  clip-path: inset(0 50% 0 0);
+}
+
+.intro-panel--right {
+  clip-path: inset(0 0 0 50%);
+}
+
+.intro-root--split .intro-panel--left {
+  transform: translate3d(-108%, -108%, 0) rotate(-3deg) scale(1.04);
+}
+
+.intro-root--split .intro-panel--right {
+  transform: translate3d(108%, 108%, 0) rotate(3deg) scale(1.04);
+}
+
+.intro-panel::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  z-index: 6;
+  width: 1px;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    var(--gold-hover) 14%,
+    var(--ivory) 50%,
+    var(--gold-hover) 86%,
+    transparent
+  );
+  box-shadow: 0 0 22px var(--gold-glow);
+  opacity: 0;
+  transition: opacity 160ms linear;
+  pointer-events: none;
+}
+
+.intro-panel--left::after {
+  left: calc(50% - 1px);
+}
+
+.intro-root--split .intro-panel::after {
+  opacity: 1;
+}
+
+/* ── Scene ── */
+.intro-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background-color: var(--bg);
+}
+
+.intro-backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 46% 42% at 50% 50%, var(--gold-soft), transparent 68%),
+    radial-gradient(ellipse 58% 52% at 22% 80%, var(--oxblood-soft), transparent 66%),
+    radial-gradient(ellipse 48% 44% at 80% 20%, var(--oxblood-soft), transparent 64%), var(--bg);
+}
+
+.intro-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 42%, var(--lacquer-deep) 100%);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.intro-grain {
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  mix-blend-mode: soft-light;
+  opacity: 0.07;
+  pointer-events: none;
+}
+
+/* ── Orbits ── */
+.intro-orbits {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(var(--parallax-x), var(--parallax-y), 0);
+  transition: transform 180ms linear;
+  will-change: transform;
+}
+
+.intro-root:not(.intro-root--orbit) .intro-orbits {
+  opacity: 0;
+  transform: translate3d(calc(var(--parallax-x) * 0.25), calc(var(--parallax-y) * 0.25), 0)
+    scale(0.12);
+  transition:
+    transform 1150ms var(--ease-atelier),
+    opacity 900ms var(--ease-atelier);
+}
+
+.intro-orbit {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.intro-orbit--1 {
+  width: 46vmin;
+  height: 30vmin;
+  opacity: 0.96;
+  animation: intro-spin 24s linear infinite;
+}
+
+.intro-orbit--2 {
+  width: 68vmin;
+  height: 46vmin;
+  opacity: 0.82;
+  animation: intro-spin 34s linear infinite reverse;
+}
+
+.intro-orbit--3 {
+  width: 90vmin;
+  height: 64vmin;
+  opacity: 0.64;
+  filter: blur(0.3px);
+  animation: intro-spin 44s linear infinite;
+}
+
+.intro-orbit--4 {
+  width: 114vmin;
+  height: 82vmin;
+  opacity: 0.5;
+  filter: blur(0.6px);
+  animation: intro-spin 56s linear infinite reverse;
+}
+
+.intro-item {
+  position: absolute;
+  top: var(--oy);
+  left: var(--ox);
+  display: block;
+  transform: translate(-50%, -50%);
+}
+
+.intro-orbit--1 .intro-item {
+  width: 64px;
+  height: 64px;
+}
+
+.intro-orbit--2 .intro-item {
+  width: 56px;
+  height: 56px;
+}
+
+.intro-orbit--3 .intro-item {
+  width: 48px;
+  height: 48px;
+}
+
+.intro-orbit--4 .intro-item {
+  width: 40px;
+  height: 40px;
+}
+
+.intro-item--ivory {
+  color: var(--ivory);
+}
+
+.intro-item--gold {
+  color: var(--gold);
+}
+
+.intro-item-rotor {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.intro-orbit--1 .intro-item-rotor {
+  animation: intro-spin 24s linear infinite reverse;
+}
+
+.intro-orbit--2 .intro-item-rotor {
+  animation: intro-spin 34s linear infinite;
+}
+
+.intro-orbit--3 .intro-item-rotor {
+  animation: intro-spin 44s linear infinite reverse;
+}
+
+.intro-orbit--4 .intro-item-rotor {
+  animation: intro-spin 56s linear infinite;
+}
+
+.intro-item-glyph {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  padding: 8%;
+  transform-origin: center;
+  animation: intro-glyph-pulse 5.6s ease-in-out infinite;
+  animation-delay: var(--glyph-delay, 0s);
+}
+
+.intro-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.intro-glyph-accent {
+  stroke: var(--oxblood-bright);
+}
+
+@keyframes intro-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes intro-glyph-pulse {
+  0%,
+  100% {
+    transform: rotate(-7deg) scale(0.95);
+  }
+  50% {
+    transform: rotate(7deg) scale(1.05);
+  }
+}
+
+/* ── Logo ── */
+.intro-logo {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  opacity: 0;
+  transform: translate3d(calc(var(--parallax-x) * -0.35), calc(var(--parallax-y) * -0.35), 0);
+  transition: opacity 320ms ease;
+  pointer-events: none;
+}
+
+.intro-root:not(.intro-root--orbit) .intro-logo {
+  opacity: 1;
+}
+
+.intro-logo-ring {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(76vmin, 520px);
+  height: min(76vmin, 520px);
+  border: 1px solid var(--gold-hairline);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--gold-fill-subtle);
+  opacity: 0;
+  transform: scale(1.45);
+}
+
+.intro-root:not(.intro-root--orbit) .intro-logo-ring {
+  animation: intro-ring 1150ms var(--ease-atelier) both;
+}
+
+@keyframes intro-ring {
+  from {
+    opacity: 0;
+    transform: scale(1.45) rotate(-12deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.intro-logo-word {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  padding: 0.06em 0.08em 0;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: clamp(88px, 15vw, 196px);
+  font-weight: 300;
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  color: var(--ivory);
+}
+
+.intro-logo-mask {
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 0.05em;
+  margin-bottom: -0.05em;
+}
+
+.intro-logo-letter {
+  display: inline-block;
+  transform: translateY(112%);
+}
+
+.intro-logo-letter.is-accent {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--gold);
+}
+
+.intro-root:not(.intro-root--orbit) .intro-logo-letter {
+  animation: intro-letter-rise 760ms var(--ease-atelier) both;
+  animation-delay: calc(70ms + var(--letter-index) * 70ms);
+}
+
+@keyframes intro-letter-rise {
+  from {
+    transform: translateY(112%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.intro-logo-sheen {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 38%;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    var(--gold-soft) 35%,
+    var(--ivory-40) 50%,
+    var(--gold-soft) 65%,
+    transparent 100%
+  );
+  opacity: 0;
+  transform: translateX(-180%) skewX(-18deg);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.intro-root:not(.intro-root--orbit) .intro-logo-sheen {
+  animation: intro-sheen 860ms var(--ease-atelier) 660ms both;
+}
+
+@keyframes intro-sheen {
+  0% {
+    opacity: 0;
+    transform: translateX(-180%) skewX(-18deg);
+  }
+  18% {
+    opacity: 0.85;
+  }
+  82% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(330%) skewX(-18deg);
+  }
+}
+
+.intro-logo-rule {
+  display: block;
+  width: min(300px, 52vw);
+  height: 1px;
+  margin-top: 14px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--gold) 18%,
+    var(--gold-hover) 50%,
+    var(--gold) 82%,
+    transparent
+  );
+  transform: scaleX(0);
+  transform-origin: center;
+}
+
+.intro-root:not(.intro-root--orbit) .intro-logo-rule {
+  animation: intro-rule 600ms var(--ease-atelier) 380ms both;
+}
+
+@keyframes intro-rule {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.intro-logo-store {
+  margin-top: 16px;
+  padding-left: 0.62em;
+  font-family: var(--font-sans);
+  font-size: clamp(12px, 1.5vw, 17px);
+  font-weight: 500;
+  letter-spacing: 0.62em;
+  text-transform: uppercase;
+  color: var(--gold);
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.intro-root:not(.intro-root--orbit) .intro-logo-store {
+  animation: intro-fade-up 560ms var(--ease-atelier) 400ms both;
+}
+
+.intro-logo-tag {
+  margin-top: 14px;
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--ivory-55);
+  opacity: 0;
+}
+
+.intro-root:not(.intro-root--orbit) .intro-logo-tag {
+  animation: intro-fade-up 460ms var(--ease-atelier) 520ms both;
+}
+
+@keyframes intro-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ── Seam ── */
+.intro-seam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  z-index: 8;
+  width: 1px;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    var(--gold-hover) 10%,
+    var(--ivory) 50%,
+    var(--gold-hover) 90%,
+    transparent
+  );
+  box-shadow: 0 0 24px var(--gold-glow);
+  opacity: 0;
+  transform: translateX(-50%) scaleY(0);
+  transform-origin: top center;
+  pointer-events: none;
+}
+
+.intro-root--split .intro-seam {
+  animation: intro-seam 460ms var(--ease-atelier) both;
+}
+
+@keyframes intro-seam {
+  0% {
+    opacity: 1;
+    transform: translateX(-50%) scaleY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateX(-50%) scaleY(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) scaleY(1);
+  }
+}
+
+/* ── Skip button ── */
+.intro-skip {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 2px;
+  border-bottom: 1px solid var(--gold-hairline);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ivory-70);
+  transition:
+    color 200ms var(--ease-atelier),
+    border-color 200ms var(--ease-atelier);
+}
+
+.intro-skip:hover {
+  color: var(--gold-hover);
+  border-color: var(--gold);
+}
+
+/* ── Responsive ── */
+@media (max-width: 1024px) {
+  .intro-orbit--1 {
+    width: 42vmin;
+    height: 28vmin;
+  }
+
+  .intro-orbit--2 {
+    width: 64vmin;
+    height: 44vmin;
+  }
+
+  .intro-orbit--3 {
+    width: 82vmin;
+    height: 58vmin;
+  }
+
+  .intro-orbit--4 {
+    width: 98vmin;
+    height: 70vmin;
+  }
+}
+
+@media (max-width: 640px) {
+  .intro-orbit--3,
+  .intro-orbit--4 {
+    display: none;
+  }
+
+  .intro-orbit--1 {
+    width: 62vmin;
+    height: 42vmin;
+  }
+
+  .intro-orbit--2 {
+    width: 90vmin;
+    height: 64vmin;
+  }
+
+  .intro-orbit--1 .intro-item {
+    width: 52px;
+    height: 52px;
+  }
+
+  .intro-orbit--2 .intro-item {
+    width: 44px;
+    height: 44px;
+  }
+
+  .intro-logo-ring {
+    width: 88vmin;
+    height: 88vmin;
+  }
+
+  .intro-logo-word {
+    font-size: clamp(76px, 22vw, 112px);
+  }
+
+  .intro-logo-store {
+    margin-top: 12px;
+    padding-left: 0.5em;
+    letter-spacing: 0.5em;
+  }
+
+  .intro-logo-tag {
+    font-size: 8.5px;
+    letter-spacing: 0.24em;
+  }
+
+  .intro-skip {
+    top: 10px;
+    right: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-root {
+    display: none;
+  }
+}
