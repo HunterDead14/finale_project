@@ -327,11 +327,6 @@
   color: var(--bg);
 }
 
-.home-about-copy p + p {
-  margin-top: 18px;
-  color: var(--ink-72);
-}
-
 .home-about-stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
