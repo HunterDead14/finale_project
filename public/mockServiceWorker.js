@@ -154,6 +154,15 @@ addEventListener('message', function (event) {
 })
 
 addEventListener('fetch', function (event) {
+  // [N!KO] MSW обслуговує лише same-origin /api/*.
+  // Навігацію, GLB-моделі, зображення та інші статичні файли не перехоплюємо,
+  // щоб не було зайвих попереджень і помилок passthrough у Service Worker.
+  const requestUrl = new URL(event.request.url)
+
+  if (requestUrl.origin !== self.location.origin || !requestUrl.pathname.startsWith('/api/')) {
+    return
+  }
+
   // Bypass top-level navigations that no page has initiated (e.g. opening
   // a new tab). Nothing ties such requests to any of the clients so they must
   // never be resolved against the request handlers of an unrelated client.

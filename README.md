@@ -2,6 +2,9 @@
 
 Інтернет-магазин музичних інструментів і студійного обладнання. Дизайн — «Stage Noir»: чорний лак, слонова кістка, шампань-латунь і оксблад. Макет згенеровано в Juice, фронтенд реалізовано на React.
 
+- **Деплой (Vercel):** https://store-sandy-nu-43.vercel.app/
+- **Репозиторій:** https://github.com/HunterDead14/finale_project
+
 **Цільовий рівень:** B (83–90 балів). Поточний стан — робочий фронтенд; API працює через справжні `fetch`-запити з MSW-моком (за рекомендацією викладача), а для реального бекенду достатньо задати `VITE_API_URL`.
 
 ## Що вміє застосунок
@@ -63,6 +66,7 @@ npm run preview
 - **Layout через React Router**: `src/layouts/HomeLayout.jsx` (без хедера й футера) та `src/layouts/SiteLayout.jsx` (Header, Footer, CartDrawer, MobileMenu, Toast) рендерять `<Outlet />`. `App.jsx` тепер містить лише провайдери й декларацію маршрутів.
 - **Code splitting**: усі сторінки, крім головної, завантажуються через `React.lazy` + `Suspense` (`PageLoader`). Важкі залежності форми (`react-hook-form`, `zod`) винесені в окремий чанк `CheckoutPage`, тому основний бандл зменшився.
 - **MSW API**: `src/mocks/handlers.js` описує `GET /api/products`, `GET /api/products/:id` і `POST /api/orders`, а `src/mocks/browser.js` + `public/mockServiceWorker.js` перехоплюють справжні `fetch`-запити (їх видно у вкладці Network). `src/api/http.js` — fetch-клієнт з `AbortSignal`, `ApiError` і базою `VITE_API_URL` або `/api`; `src/api/products.js` містить `getProducts()` / `getProductById()`, `src/api/orders.js` — `createOrder()`.
+- **MSW лише для `/api/*`**: на початку fetch-обробника `public/mockServiceWorker.js` додано bypass для навігації, `/models/*.glb`, зображень та інших статичних файлів. Тому в консолі немає попереджень MSW для Glb-моделей і немає помилок passthrough під час перезавантаження сторінки. Якщо перегенерувати воркер через `npx msw init public/`, цей блок треба повернути.
 - **Реальний API**: якщо задати `VITE_API_URL` (див. `.env.example`), MSW не запускається, і ті самі запити йдуть на реальний REST API. Без змінної (dev і Vercel-демо) працює MSW-мок.
 - **Стан запитів**: хуки `useProducts` і `useProduct` повертають `status` (`loading | success | error`), `error`, `retry`; попередні запити скасовуються через `AbortController`. Каталог показує `CatalogSkeleton`, сторінка товару — `PageLoader`, помилки — `ErrorState` з кнопкою повтору.
 - **Кастомний компонент**: `src/components/Select.jsx` — доступний select-only combobox (ARIA, клавіатура ↑ ↓ Home End Enter Esc, закриття по кліку поза меню) для сортування каталогу.
@@ -81,16 +85,24 @@ npm run preview
 flowchart TD
   App --> SplitTransitionProvider
   SplitTransitionProvider --> Routes
+  SplitTransitionProvider --> SplitTransition
   Routes --> HomeLayout
   Routes --> SiteLayout
-  HomeLayout --> PageTransitionHome["PageTransition"]
+
+  HomeLayout --> SuspenseHome["Suspense"]
+  SuspenseHome --> PageLoaderHome["PageLoader"]
+  SuspenseHome --> PageTransitionHome["PageTransition"]
   PageTransitionHome --> HomePage
+
   SiteLayout --> Header
-  SiteLayout --> PageTransitionSite["PageTransition"]
+  SiteLayout --> SuspenseSite["Suspense"]
+  SuspenseSite --> PageLoaderSite["PageLoader"]
+  SuspenseSite --> PageTransitionSite["PageTransition"]
   SiteLayout --> Footer
   SiteLayout --> CartDrawer
   SiteLayout --> MobileMenu
   SiteLayout --> Toast
+
   PageTransitionSite --> CatalogPage
   PageTransitionSite --> ProductPage
   PageTransitionSite --> CartPage
@@ -98,26 +110,37 @@ flowchart TD
   PageTransitionSite --> FavoritesPage
   PageTransitionSite --> AboutPage
   PageTransitionSite --> NotFoundPage
+
   HomePage --> IntroCurtain
   HomePage --> HeroShowcase
+  HomePage --> Reveal
   HeroShowcase --> Hero3DScene
   HeroShowcase --> ModelViewerModal
   Hero3DScene --> OrbitControls
   ModelViewerModal --> ModelViewerScene
-  HomePage --> Reveal
+
   CatalogPage --> CatalogSkeleton
   CatalogPage --> ErrorState
+  CatalogPage --> EmptyState
   CatalogPage --> Select
   CatalogPage --> FilterRail
   CatalogPage --> ActiveFilters
   CatalogPage --> ProductCard
   ProductPage --> PageLoader
   ProductPage --> ErrorState
+  ProductPage --> NotFoundPage
   ProductPage --> QuantityStepper
   ProductPage --> ProductCard
+  CartPage --> EmptyState
+  CheckoutPage --> EmptyState
+  FavoritesPage --> EmptyState
+
   Header --> HeaderSearch
   CartDrawer --> Drawer
   MobileMenu --> Drawer
+  Drawer --> DrawerHeader["Drawer.Header / Title / Close"]
+  Drawer --> DrawerBody["Drawer.Body"]
+  Drawer --> DrawerFooter["Drawer.Footer"]
 ```
 
 ## Потік даних
@@ -306,9 +329,9 @@ Lighthouse на `/` і `/catalog`: Accessibility 100, Best Practices 100, SEO 10
 
 ## Що залишилося
 
-1. Задеплоїти на Vercel і вписати адресу.
-2. Прогнати axe DevTools і додати скріншот.
-3. Додати скріншоти екранів у README.
+1. Прогнати axe DevTools у Chrome на задеплоєному сайті й додати скріншот у README.
+2. Додати скріншоти екранів у README.
+3. Підготувати дві презентації для рівнів C/B і підготуватися до усного захисту.
 4. За бажанням замінити MSW-мок на реальний публічний REST API: задати `VITE_API_URL` (див. `.env.example`), контракт `GET /products`, `GET /products/:id`, `POST /orders` уже готовий.
 
 ## Використання AI

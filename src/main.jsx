@@ -19,7 +19,7 @@ async function enableApiMocking() {
   const { worker } = await import('./mocks/browser');
 
   await worker.start({
-    onUnhandledRequest: 'bypass',
+    onUnhandledFrame: 'bypass',
     serviceWorker: {
       url: `${import.meta.env.BASE_URL}mockServiceWorker.js`,
     },
