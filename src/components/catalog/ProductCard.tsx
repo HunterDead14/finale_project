@@ -1,11 +1,11 @@
 import { memo } from 'react';
 import { Heart } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { useCartStore } from '../store/cartStore';
-import { useFavoritesStore } from '../store/favoritesStore';
-import { useUiStore } from '../store/uiStore';
-import type { Product } from '../types/catalog';
-import { formatPrice } from '../utils/format';
+import { useCartStore } from '../../store/cartStore';
+import { useFavoritesStore } from '../../store/favoritesStore';
+import { useUiStore } from '../../store/uiStore';
+import type { Product } from '../../types/catalog';
+import { formatPrice } from '../../utils/format';
 
 interface ProductCardProps {
   product: Product;

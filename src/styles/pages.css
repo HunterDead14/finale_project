@@ -1140,3 +1140,115 @@
     font-size: 36px;
   }
 }
+
+/* N!KO Club: програма лояльності */
+.loyalty-page {
+  padding-bottom: 96px;
+}
+
+.loyalty-balance-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 40px;
+}
+
+.loyalty-balance-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 28px;
+  border: 1px solid var(--gold-hairline);
+  background-color: var(--surface-lacquer);
+}
+
+.loyalty-balance-label {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ivory-55);
+}
+
+.loyalty-balance-value {
+  font-family: var(--font-display);
+  font-size: 48px;
+  line-height: 1;
+  font-weight: 300;
+  color: var(--gold);
+}
+
+.loyalty-balance-note {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ivory-70);
+}
+
+.loyalty-rules {
+  margin-top: 64px;
+}
+
+.loyalty-rules .section-head {
+  margin-bottom: 32px;
+}
+
+.loyalty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 56px;
+}
+
+/* Бонуси у підсумку замовлення */
+.bonus-box {
+  margin: 16px 0 4px;
+  padding: 14px 16px;
+  border: 1px solid rgba(10, 10, 11, 0.14);
+  background-color: rgba(10, 10, 11, 0.03);
+}
+
+.bonus-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--bg);
+  cursor: pointer;
+}
+
+.bonus-toggle input {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  accent-color: var(--bg);
+  flex-shrink: 0;
+}
+
+.bonus-hint {
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: rgba(10, 10, 11, 0.72);
+}
+
+.summary-discount,
+.checkout-page .summary-discount {
+  color: var(--gold-ink);
+  font-weight: 600;
+}
+
+.success-bonus {
+  font-size: 14px;
+  line-height: 1.6;
+  color: rgba(10, 10, 11, 0.72);
+}
+
+@media (max-width: 900px) {
+  .loyalty-balance-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .loyalty-balance-value {
+    font-size: 40px;
+  }
+}

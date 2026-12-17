@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
-import { ErrorState } from '../components/ErrorState';
-import { PageLoader } from '../components/PageLoader';
+import { ErrorState } from '../components/ui/ErrorState';
+import { PageLoader } from '../components/ui/PageLoader';
 import { ProductDetails } from '../components/product/ProductDetails';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useProduct } from '../hooks/useProduct';

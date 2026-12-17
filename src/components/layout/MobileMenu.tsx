@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
-import { Drawer } from './Drawer';
-import { useUiStore } from '../store/uiStore';
+import { Drawer } from '../ui/Drawer';
+import { useUiStore } from '../../store/uiStore';
 
 export function MobileMenu() {
   const isOpen = useUiStore((state) => state.isMenuOpen);
@@ -34,6 +34,9 @@ export function MobileMenu() {
           </Link>
           <Link to="/favorites" onClick={closeMenu}>
             Обране
+          </Link>
+          <Link to="/loyalty" onClick={closeMenu}>
+            N!KO Club
           </Link>
           <Link to="/about" onClick={closeMenu}>
             Ательє

@@ -1,6 +1,6 @@
 import { ArrowRight } from 'lucide-react';
-import { Reveal } from '../Reveal';
-import { SplitLink } from '../SplitTransition';
+import { Reveal } from '../ui/Reveal';
+import { SplitLink } from '../ui/SplitTransition';
 
 export function HomeFinalCta() {
   return (

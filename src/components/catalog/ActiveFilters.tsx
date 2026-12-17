@@ -1,5 +1,5 @@
 import { X } from 'lucide-react';
-import type { CatalogFiltersResult } from '../hooks/useCatalogFilters';
+import type { CatalogFiltersResult } from '../../hooks/useCatalogFilters';
 
 interface ActiveFiltersProps {
   filters: Pick<CatalogFiltersResult, 'activeFilters' | 'resetAll'>;

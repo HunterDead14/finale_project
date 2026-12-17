@@ -1,5 +1,5 @@
-import type { CatalogFiltersResult } from '../hooks/useCatalogFilters';
-import type { ProductsResponse } from '../types/catalog';
+import type { CatalogFiltersResult } from '../../hooks/useCatalogFilters';
+import type { ProductsResponse } from '../../types/catalog';
 
 interface FilterRailProps {
   filters: CatalogFiltersResult;

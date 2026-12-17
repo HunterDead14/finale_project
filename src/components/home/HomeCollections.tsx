@@ -3,8 +3,8 @@ import { ArrowUpRight } from 'lucide-react';
 import { useProducts } from '../../hooks/useProducts';
 import type { ProductCategory } from '../../types/catalog';
 import { formatModels } from '../../utils/format';
-import { Reveal } from '../Reveal';
-import { SplitLink } from '../SplitTransition';
+import { Reveal } from '../ui/Reveal';
+import { SplitLink } from '../ui/SplitTransition';
 
 interface Collection {
   title: string;

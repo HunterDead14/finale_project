@@ -1,6 +1,6 @@
 import { lazy } from 'react';
 import { Route, Routes } from 'react-router-dom';
-import { SplitTransitionProvider } from './components/SplitTransition';
+import { SplitTransitionProvider } from './components/ui/SplitTransition';
 import { HomeLayout } from './layouts/HomeLayout';
 import { SiteLayout } from './layouts/SiteLayout';
 import HomePage from './pages/HomePage';
@@ -10,6 +10,7 @@ const ProductPage = lazy(() => import('./pages/ProductPage'));
 const FavoritesPage = lazy(() => import('./pages/FavoritesPage'));
 const CartPage = lazy(() => import('./pages/CartPage'));
 const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
+const LoyaltyPage = lazy(() => import('./pages/LoyaltyPage'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
@@ -27,6 +28,7 @@ export default function App() {
           <Route path="/favorites" element={<FavoritesPage />} />
           <Route path="/cart" element={<CartPage />} />
           <Route path="/checkout" element={<CheckoutPage />} />
+          <Route path="/loyalty" element={<LoyaltyPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>

@@ -1,4 +1,4 @@
-import { brands, categories, categoryCounts, products } from '../src/data/products.ts';
+import { brands, categories, categoryCounts, products } from './data/products.ts';
 import type { Product, ProductsResponse } from '../src/types/catalog.ts';
 
 const JSON_HEADERS = {

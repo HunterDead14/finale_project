@@ -1,4 +1,4 @@
-import type { CategoryOption, Product } from '../types/catalog.ts';
+import type { CategoryOption, Product } from '../../src/types/catalog.ts';
 
 export const products: Product[] = [
   {

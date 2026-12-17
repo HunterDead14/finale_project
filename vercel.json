@@ -1,10 +1,10 @@
 {
   "functions": {
     "api/products.ts": {
-      "includeFiles": "{server,src/data,src/types}/**"
+      "includeFiles": "{server,src/types}/**"
     },
     "api/product.ts": {
-      "includeFiles": "{server,src/data,src/types}/**"
+      "includeFiles": "{server,src/types}/**"
     }
   },
   "rewrites": [{ "source": "/((?!api).*)", "destination": "/index.html" }]

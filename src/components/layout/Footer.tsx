@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { BrandMark } from './BrandMark';
+import { BrandMark } from '../ui/BrandMark';
 
 export function Footer() {
   return (
@@ -32,6 +32,7 @@ export function Footer() {
           <h2 className="footer-heading">Сервіс</h2>
           <Link to="/cart">Кошик</Link>
           <Link to="/favorites">Обране</Link>
+          <Link to="/loyalty">N!KO Club</Link>
           <Link to="/about">Про ательє</Link>
           <Link to="/checkout">Оформлення</Link>
         </div>

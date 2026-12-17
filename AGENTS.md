@@ -16,7 +16,9 @@
 
 Рівень A реалізовано в коді: строгий TypeScript, публічний REST API (`GET /api/products`, `GET /api/product?id=` як Vercel Functions + Vite middleware для dev/preview; `POST https://dummyjson.com/carts/add` для запису), TanStack Query (`useQuery`/`useMutation`/інвалідація), Zustand, Compound Components (`Drawer`), RHF + Zod, `React.memo` на `ProductCard` із вимірюванням Profiler, 11 тестів Vitest + RTL, axe-core 0 порушень.
 
-Vercel-деплой перевірено 17.12.2026: `GET https://store-sandy-nu-43.vercel.app/api/products` повертає 12 товарів, `/api/product?id=3` — товар, `/product/3` відкривається напряму, замовлення створює кошик у DummyJSON і показує success-екран. `vercel.json` містить `includeFiles` для `server`, `src/data`, `src/types`, щоб Vercel Functions могли знайти спільний обробник.
+Vercel-деплой перевірено 17.12.2026: `GET https://store-sandy-nu-43.vercel.app/api/products` повертає 12 товарів, `/api/product?id=3` — товар, `/product/3` відкривається напряму, замовлення створює кошик у DummyJSON і показує success-екран. `vercel.json` містить `includeFiles` для `server` і `src/types`, щоб Vercel Functions могли знайти спільний обробник.
+
+Проєкт реструктуровано: `components/{catalog,checkout,home,layout,product,ui}`, `server/api.ts` + `server/data/products.ts`, `layouts/PageOutlet.tsx`; додано N!KO Club (`loyaltyStore`, сторінка `/loyalty`, бонуси в checkout), 6 тестових файлів / 16 тестів, зокрема `src/App.test.tsx` із підміненим API на рівні всього `App`. Коментарі попереднього рев'ю (мок API, layout, компонентний підхід, кастомний компонент, роутер, лояльність) розібрано в README у розділі «Відповіді на коментарі попереднього рев'ю».
 
 **Ще не закрито вручну:**
 
@@ -43,25 +45,29 @@ npm run preview      # перегляд збірки (разом із /api)
 
 ## Структура
 
-- `src/main.tsx` — точка входу: `QueryClientProvider`, `BrowserRouter`, стилі.
-- `src/App.tsx` — провайдер transition і маршрути.
-- `src/pages/` — `HomePage`, `CatalogPage`, `ProductPage`, `CartPage`, `CheckoutPage`, `FavoritesPage`, `AboutPage`, `NotFoundPage` + тести сторінок.
-- `src/components/` — `Header`, `Footer`, `CartDrawer`, `MobileMenu`, `Drawer`, `PageTransition`, `Reveal`, `ProductCard` (memo), `FilterRail`, `ActiveFilters`, `EmptyState`, `ErrorState`, `PageLoader`, `CatalogSkeleton`, `QuantityStepper`, `Select`, `Toast`, `SplitTransition`.
+- `src/main.tsx` — точка входу: `StrictMode`, `QueryClientProvider`, `BrowserRouter`, стилі.
+- `src/App.tsx` — `SplitTransitionProvider` і маршрути (`HomeLayout`, `SiteLayout`, lazy-сторінки, `/loyalty`, 404); `src/App.test.tsx` — інтеграційний тест із підміненим API.
+- `src/pages/` — `HomePage`, `CatalogPage`, `ProductPage`, `CartPage`, `CheckoutPage`, `LoyaltyPage`, `FavoritesPage`, `AboutPage`, `NotFoundPage` + тести сторінок.
+- `src/layouts/` — `HomeLayout`, `SiteLayout`, `PageOutlet` (спільний `Suspense` + `PageTransition` + `Outlet`).
+- `src/components/catalog/` — `ActiveFilters`, `CatalogSkeleton`, `FilterRail`, `ProductCard` (memo).
+- `src/components/checkout/` — `CheckoutContactSection`, `CheckoutDeliverySection`, `CheckoutField`, `CheckoutOrderSummary`, `CheckoutSteps`, `CheckoutSuccess`.
 - `src/components/home/` — hero-секції, `HeroShowcase`, `Hero3DScene`, `ModelViewerModal`, `ModelViewerScene`, `modelUtils`, `StudioRig`.
-- `src/components/product/` і `src/components/checkout/` — секції сторінок товару й оформлення.
-- `src/store/` — `cartStore`, `favoritesStore`, `uiStore` (Zustand + `persist` де потрібно).
+- `src/components/layout/` — `Header`, `HeaderSearch`, `Footer`, `CartDrawer`, `MobileMenu`, `CartFlow.test.tsx`.
+- `src/components/product/` — `ProductDetails`, `ProductGallery`, `ProductPurchase`, `ProductSpecs`, `RelatedProducts`.
+- `src/components/ui/` — `BrandMark`, `Drawer`, `EmptyState`, `ErrorState`, `PageLoader`, `PageTransition`, `QuantityStepper`, `Reveal`, `Select`, `SplitTransition`, `Toast`.
+- `src/store/` — `cartStore`, `favoritesStore`, `loyaltyStore`, `uiStore` (Zustand + `persist` де потрібно), `stores.test.ts`.
 - `src/hooks/` — `useProducts`, `useProduct` (обгортки `useQuery`), `useCartDetails`, `useCatalogFilters`, `useDocumentTitle`, `useScrollToTop`.
 - `src/api/` — `http.ts` (типізований `fetch` + `ApiError`), `products.ts`, `orders.ts` (DummyJSON).
 - `src/query/queryClient.ts` — `createQueryClient`, `queryKeys`.
 - `src/types/` — `catalog.ts`, `order.ts`, `showcase.ts`.
 - `src/schemas/checkoutSchema.ts` — Zod-схема та типи входу/виходу.
-- `src/data/products.ts` — дані каталогу, які віддає серверний обробник; `src/data/showcaseModels.ts` — 3D-моделі hero.
+- `src/data/showcaseModels.ts` — 3D-моделі hero; `server/data/products.ts` — дані каталогу для серверного обробника.
 - `src/test/` — `setup.ts`, `render.tsx`, `fixtures.ts`.
-- `server/` — `api.ts` (спільний обробник `/api/*`), `viteApi.ts` (Vite middleware для dev/preview).
+- `server/` — `api.ts` (спільний обробник `/api/*`), `viteApi.ts` (Vite middleware для dev/preview), `data/products.ts`.
 - `api/` — Vercel Functions `products.ts` і `product.ts` (Web Standard `fetch`).
 - `public/images/`, `public/models/` — локальні фото й GLB.
-- `vercel.json` — SPA rewrite `/((?!api).*)` → `/index.html`.
-- `README.md` — обов’язковий звіт для курсу.
+- `vercel.json` — `includeFiles` для functions + SPA rewrite `/((?!api).*)` → `/index.html`.
+- `README.md` — обов’язковий звіт для курсу (містить структуру, потік рендеру, діаграми, відповіді на коментарі рев'ю).
 
 ## Дизайн-система
 
@@ -112,7 +118,7 @@ npm run preview      # перегляд збірки (разом із /api)
 
 ### Стан і серверні дані
 
-- **Клієнтський стан** — Zustand: кошик, обране, UI (панелі, toast).
+- **Клієнтський стан** — Zustand: кошик, обране, лояльність (N!KO Club: `loyaltyStore`, 5% кешбеку, списання до 30% у checkout), UI (панелі, toast).
 - **Серверні дані** — TanStack Query (`['products']`, `['products', 'detail', id]`). Не дублюй їх у Zustand.
 - Кошик зберігає `{ id, qty }`, а не повний об’єкт товару. Похідні позиції й суму дає `useCartDetails` (поєднує кошик із кешем товарів).
 - Фільтри каталогу — джерело істини в URL (`useSearchParams`). Не переноси їх у Zustand.
@@ -121,7 +127,7 @@ npm run preview      # перегляд збірки (разом із /api)
 
 ### Патерн рівня B
 
-- `src/components/Drawer.tsx` — **Compound Components** на контексті й нативному `<dialog>`.
+- `src/components/ui/Drawer.tsx` — **Compound Components** на контексті й нативному `<dialog>`.
 - Використовується двічі: `CartDrawer` і `MobileMenu`.
 - Не замінюй нативний `<dialog>` на div-модалку без focus trap. Не додавай `focus-trap-react` без узгодження.
 - Зберігай `aria-labelledby`, Esc, блокування скролу, повернення фокуса й закриття по кліку на backdrop.
@@ -243,8 +249,9 @@ npm run build
 - [x] B: Zustand + Compound Components із обґрунтуванням.
 - [x] A: TanStack Query (`useQuery`, `useMutation`, інвалідація) замість власних запитів.
 - [x] A: мемоізація `ProductCard` із вимірюванням React Profiler «до/після» в README.
-- [x] A: тести Vitest + RTL (форма й асинхронні запити з підміненим API), `npm test` проходить.
+- [x] A: тести Vitest + RTL (6 файлів, 16 тестів; форма, лояльність, асинхронні запити з підміненим API, зокрема на рівні `App`), `npm test` проходить.
 - [x] A: TypeScript `strict: true`, без `any`, `tsc --noEmit` без помилок.
+- [x] Коментарі рев'ю 14.12.2026: API-мок для тестів на рівні App, `PageOutlet` на рівні layout, реструктуризовані компоненти, N!KO Club, кастомний `Select`, роутер.
 - [x] Push і перевірка Vercel-деплою з Vercel Functions (`/api/products`, `/api/product?id=3`, замовлення).
 - [ ] Скріншот axe DevTools у README.
 - [ ] Дві презентації.

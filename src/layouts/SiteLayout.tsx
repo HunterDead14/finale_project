@@ -1,14 +1,12 @@
-import { Suspense, useEffect } from 'react';
-import { Outlet } from 'react-router-dom';
-import { CartDrawer } from '../components/CartDrawer';
-import { Footer } from '../components/Footer';
-import { Header } from '../components/Header';
-import { MobileMenu } from '../components/MobileMenu';
-import { PageLoader } from '../components/PageLoader';
-import { PageTransition } from '../components/PageTransition';
-import { Toast } from '../components/Toast';
+import { useEffect } from 'react';
+import { CartDrawer } from '../components/layout/CartDrawer';
+import { Footer } from '../components/layout/Footer';
+import { Header } from '../components/layout/Header';
+import { MobileMenu } from '../components/layout/MobileMenu';
+import { Toast } from '../components/ui/Toast';
 import { useScrollToTop } from '../hooks/useScrollToTop';
 import { useUiStore } from '../store/uiStore';
+import { PageOutlet } from './PageOutlet';
 
 export function SiteLayout() {
   useScrollToTop();
@@ -26,11 +24,7 @@ export function SiteLayout() {
       <Header />
 
       <main id="main-content" className="app-main" tabIndex={-1}>
-        <Suspense fallback={<PageLoader label="Завантажуємо сторінку…" />}>
-          <PageTransition>
-            <Outlet />
-          </PageTransition>
-        </Suspense>
+        <PageOutlet fallbackLabel="Завантажуємо сторінку…" />
       </main>
 
       <Footer />

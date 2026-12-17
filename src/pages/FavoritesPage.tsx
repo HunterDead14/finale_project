@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom';
-import { EmptyState } from '../components/EmptyState';
-import { ErrorState } from '../components/ErrorState';
-import { PageLoader } from '../components/PageLoader';
-import { ProductCard } from '../components/ProductCard';
+import { EmptyState } from '../components/ui/EmptyState';
+import { ErrorState } from '../components/ui/ErrorState';
+import { PageLoader } from '../components/ui/PageLoader';
+import { ProductCard } from '../components/catalog/ProductCard';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useProducts } from '../hooks/useProducts';
 import { useFavoritesStore } from '../store/favoritesStore';

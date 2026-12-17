@@ -1,5 +1,5 @@
 import { useProducts } from '../../hooks/useProducts';
-import { Reveal } from '../Reveal';
+import { Reveal } from '../ui/Reveal';
 
 export function HomeAbout() {
   const { data } = useProducts();

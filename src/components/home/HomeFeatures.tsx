@@ -1,5 +1,5 @@
 import { ArrowRight, Heart, KeyRound, Search, Truck } from 'lucide-react';
-import { Reveal } from '../Reveal';
+import { Reveal } from '../ui/Reveal';
 import { HeroShowcase } from './HeroShowcase';
 
 const FEATURES = [

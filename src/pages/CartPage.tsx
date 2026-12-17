@@ -1,9 +1,9 @@
 import { Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { EmptyState } from '../components/EmptyState';
-import { ErrorState } from '../components/ErrorState';
-import { PageLoader } from '../components/PageLoader';
-import { QuantityStepper } from '../components/QuantityStepper';
+import { EmptyState } from '../components/ui/EmptyState';
+import { ErrorState } from '../components/ui/ErrorState';
+import { PageLoader } from '../components/ui/PageLoader';
+import { QuantityStepper } from '../components/ui/QuantityStepper';
 import { useCartDetails } from '../hooks/useCartDetails';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useCartStore } from '../store/cartStore';

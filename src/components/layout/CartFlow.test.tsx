@@ -1,12 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { queryKeys } from '../query/queryClient';
-import { useCartStore } from '../store/cartStore';
-import { useFavoritesStore } from '../store/favoritesStore';
-import { useUiStore } from '../store/uiStore';
-import { productsResponseFixture } from '../test/fixtures';
-import { createTestQueryClient, renderWithProviders } from '../test/render';
+import { queryKeys } from '../../query/queryClient';
+import { useCartStore } from '../../store/cartStore';
+import { useFavoritesStore } from '../../store/favoritesStore';
+import { useLoyaltyStore } from '../../store/loyaltyStore';
+import { useUiStore } from '../../store/uiStore';
+import { productsResponseFixture } from '../../test/fixtures';
+import { createTestQueryClient, renderWithProviders } from '../../test/render';
 import { CartDrawer } from './CartDrawer';
 import { Header } from './Header';
 
@@ -14,6 +15,7 @@ describe('Спільний стан Zustand і Compound Components', () => {
   beforeEach(() => {
     useCartStore.setState({ items: [{ id: 1, qty: 2 }] });
     useFavoritesStore.setState({ ids: [] });
+    useLoyaltyStore.setState({ balance: 1250, totalEarned: 1250 });
     useUiStore.setState({ isCartOpen: false, isMenuOpen: false, toast: '' });
   });
 
@@ -33,6 +35,9 @@ describe('Спільний стан Zustand і Compound Components', () => {
     const cartTrigger = screen.getByRole('button', { name: /Кошик/ });
     expect(cartTrigger).toHaveTextContent('2');
     expect(cartTrigger).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByRole('link', { name: /N!KO Club, бонусів/ })).toHaveAccessibleName(
+      /1\s250\s₴/,
+    );
 
     await user.click(cartTrigger);
 

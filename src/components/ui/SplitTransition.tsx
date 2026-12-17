@@ -13,8 +13,8 @@ import {
   SplitTransitionContext,
   useSplitTransition,
   type SplitTransitionContextValue,
-} from '../context/SplitTransitionContext';
-import { prefersReducedMotion } from '../utils/motion';
+} from '../../context/SplitTransitionContext';
+import { prefersReducedMotion } from '../../utils/motion';
 
 const COVER_MS = 330;
 const REVEAL_MS = 700;

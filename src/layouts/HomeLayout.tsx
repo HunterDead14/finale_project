@@ -1,8 +1,5 @@
-import { Suspense } from 'react';
-import { Outlet } from 'react-router-dom';
-import { PageLoader } from '../components/PageLoader';
-import { PageTransition } from '../components/PageTransition';
 import { useScrollToTop } from '../hooks/useScrollToTop';
+import { PageOutlet } from './PageOutlet';
 
 export function HomeLayout() {
   useScrollToTop();
@@ -10,11 +7,7 @@ export function HomeLayout() {
   return (
     <div className="app">
       <main id="main-content" className="app-main" tabIndex={-1}>
-        <Suspense fallback={<PageLoader label="Готуємо сцену…" />}>
-          <PageTransition>
-            <Outlet />
-          </PageTransition>
-        </Suspense>
+        <PageOutlet fallbackLabel="Готуємо сцену…" />
       </main>
     </div>
   );

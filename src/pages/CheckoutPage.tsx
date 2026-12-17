@@ -10,9 +10,9 @@ import type { CheckoutFieldName } from '../components/checkout/CheckoutField';
 import { CheckoutOrderSummary } from '../components/checkout/CheckoutOrderSummary';
 import { CheckoutSteps } from '../components/checkout/CheckoutSteps';
 import { CheckoutSuccess } from '../components/checkout/CheckoutSuccess';
-import { EmptyState } from '../components/EmptyState';
-import { ErrorState } from '../components/ErrorState';
-import { PageLoader } from '../components/PageLoader';
+import { EmptyState } from '../components/ui/EmptyState';
+import { ErrorState } from '../components/ui/ErrorState';
+import { PageLoader } from '../components/ui/PageLoader';
 import { useCartDetails, type CartLine } from '../hooks/useCartDetails';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { queryKeys } from '../query/queryClient';
@@ -22,6 +22,7 @@ import {
   type CheckoutFormOutput,
 } from '../schemas/checkoutSchema';
 import { useCartStore } from '../store/cartStore';
+import { calculateCashback, calculateMaxBonus, useLoyaltyStore } from '../store/loyaltyStore';
 import type { OrderPayload, OrderResponse } from '../types/order';
 
 const DEFAULT_VALUES: CheckoutFormInput = {
@@ -35,6 +36,17 @@ const DEFAULT_VALUES: CheckoutFormInput = {
   comment: '',
   consent: false,
 };
+
+interface CompletedOrder {
+  order: OrderResponse;
+  bonusUsed: number;
+  bonusEarned: number;
+}
+
+interface OrderMutationVariables {
+  payload: OrderPayload;
+  bonusUsed: number;
+}
 
 function buildOrderPayload(
   values: CheckoutFormOutput,
@@ -67,9 +79,13 @@ function buildOrderPayload(
 export default function CheckoutPage() {
   const { lines, subtotal, isLoading, error, retry } = useCartDetails();
   const clearCart = useCartStore((state) => state.clear);
+  const bonusBalance = useLoyaltyStore((state) => state.balance);
+  const addBonus = useLoyaltyStore((state) => state.addBonus);
+  const spendBonus = useLoyaltyStore((state) => state.spendBonus);
   const queryClient = useQueryClient();
-  const [success, setSuccess] = useState<OrderResponse | null>(null);
+  const [success, setSuccess] = useState<CompletedOrder | null>(null);
   const [serverError, setServerError] = useState('');
+  const [useBonus, setUseBonus] = useState(false);
 
   useDocumentTitle(success ? 'Замовлення прийнято' : 'Оформлення');
 
@@ -84,14 +100,25 @@ export default function CheckoutPage() {
     formState: { isSubmitting },
   } = methods;
 
+  const maxBonus = calculateMaxBonus(subtotal, bonusBalance);
+  const appliedBonus = useBonus ? maxBonus : 0;
+  const payableTotal = Math.max(0, subtotal - appliedBonus);
+  const cashbackPreview = calculateCashback(payableTotal);
+
   const orderMutation = useMutation({
-    mutationFn: (payload: OrderPayload) => createOrder(payload),
+    mutationFn: ({ payload }: OrderMutationVariables) => createOrder(payload),
     onMutate: () => {
       setServerError('');
     },
-    onSuccess: (order) => {
+    onSuccess: (order, variables) => {
+      const bonusEarned = calculateCashback(order.total);
+
+      if (variables.bonusUsed > 0) spendBonus(variables.bonusUsed);
+      if (bonusEarned > 0) addBonus(bonusEarned);
+
       clearCart();
-      setSuccess(order);
+      setSuccess({ order, bonusUsed: variables.bonusUsed, bonusEarned });
+
       // Після запису інвалідуємо кеш товарів: каталог і сторінка деталей
       // отримають свіжі дані з API (наявність, ціни).
       void queryClient.invalidateQueries({ queryKey: queryKeys.products });
@@ -113,7 +140,10 @@ export default function CheckoutPage() {
     setServerError('');
 
     try {
-      await orderMutation.mutateAsync(buildOrderPayload(values, lines, subtotal));
+      await orderMutation.mutateAsync({
+        payload: buildOrderPayload(values, lines, payableTotal),
+        bonusUsed: appliedBonus,
+      });
     } catch {
       // Помилку вже показано через onError мутації.
     }
@@ -125,7 +155,13 @@ export default function CheckoutPage() {
   };
 
   if (success) {
-    return <CheckoutSuccess order={success} />;
+    return (
+      <CheckoutSuccess
+        order={success.order}
+        bonusUsed={success.bonusUsed}
+        bonusEarned={success.bonusEarned}
+      />
+    );
   }
 
   if (isLoading) {
@@ -187,7 +223,17 @@ export default function CheckoutPage() {
             </form>
           </FormProvider>
 
-          <CheckoutOrderSummary lines={lines} subtotal={subtotal} />
+          <CheckoutOrderSummary
+            lines={lines}
+            subtotal={subtotal}
+            bonusBalance={bonusBalance}
+            maxBonus={maxBonus}
+            useBonus={useBonus}
+            onToggleBonus={setUseBonus}
+            appliedBonus={appliedBonus}
+            payableTotal={payableTotal}
+            cashbackPreview={cashbackPreview}
+          />
         </div>
       </div>
     </div>

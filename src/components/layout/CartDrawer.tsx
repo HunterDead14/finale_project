@@ -1,11 +1,11 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { Drawer } from './Drawer';
-import { ErrorState } from './ErrorState';
-import { QuantityStepper } from './QuantityStepper';
-import { useCartDetails } from '../hooks/useCartDetails';
-import { useCartStore } from '../store/cartStore';
-import { useUiStore } from '../store/uiStore';
-import { formatPrice } from '../utils/format';
+import { Drawer } from '../ui/Drawer';
+import { ErrorState } from '../ui/ErrorState';
+import { QuantityStepper } from '../ui/QuantityStepper';
+import { useCartDetails } from '../../hooks/useCartDetails';
+import { useCartStore } from '../../store/cartStore';
+import { useUiStore } from '../../store/uiStore';
+import { formatPrice } from '../../utils/format';
 
 export function CartDrawer() {
   const isOpen = useUiStore((state) => state.isCartOpen);
