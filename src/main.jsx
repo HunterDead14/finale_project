@@ -8,7 +8,6 @@ import './styles/catalog.css';
 import './styles/drawer.css';
 import './styles/pages.css';
 import './styles/home.css';
-import './styles/intro.css';
 import './styles/split.css';
 import './styles/states.css';
 

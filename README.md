@@ -9,7 +9,7 @@
 
 ## Що вміє застосунок
 
-- Вітальна сторінка: анімоване інтро, банер із Telecaster, секції «Про магазин», «Фічі» з 3D-вітриною, колекції, ательє й фінальний CTA. Хедера на головній немає — він з'являється лише на внутрішніх сторінках.
+- Вітальна сторінка: банер із Telecaster, секції «Про магазин», «Фічі» з 3D-вітриною, колекції, ательє й фінальний CTA. Хедера на головній немає — він з'являється лише на внутрішніх сторінках.
 - 3D-карусель: електрична гітара, колісна ліра та синтезатор Yamaha. Обрана модель по центру, інші — з боків/позаду; стрілки й кнопки змінюють вибір, а панель показує назву, опис і параметри.
 - Обрану модель можна обертати мишею/пальцем (OrbitControls) і розглядати з різних боків.
 - Каталог із 12 інструментів: пошук, фільтри за категорією, брендом, ціною й наявністю, сортування. Стан фільтрів живе в URL.
@@ -63,14 +63,13 @@ npm run preview
 
 ## Оптимізація, layout і API через MSW
 
-- **Layout через React Router**: `src/layouts/HomeLayout.jsx` (без хедера й футера) та `src/layouts/SiteLayout.jsx` (Header, Footer, CartDrawer, MobileMenu, Toast) рендерять `<Outlet />`. `useScrollToTop()` викликається всередині кожного layout, а `SiteLayout` при розмонтуванні закриває кошик і мобільне меню. `App.jsx` містить лише стан інтро, провайдери й декларацію маршрутів.
+- **Layout через React Router**: `src/layouts/HomeLayout.jsx` (без хедера й футера) та `src/layouts/SiteLayout.jsx` (Header, Footer, CartDrawer, MobileMenu, Toast) рендерять `<Outlet />`. `useScrollToTop()` викликається всередині кожного layout, а `SiteLayout` при розмонтуванні закриває кошик і мобільне меню. `App.jsx` містить лише провайдери й декларацію маршрутів.
 - **Компонентний підхід**: великі JSX-файли розділені на окремі компоненти:
-  - `HomePage` компонує `HomeHero`, `HomeBrandMarquee`, `HomeAbout`, `HomeFeatures`, `HomeCollections`, `HomeAtelier`, `HomeFinalCta`, `HomeFooter` та `IntroCurtain`;
+  - `HomePage` компонує `HomeHero`, `HomeBrandMarquee`, `HomeAbout`, `HomeFeatures`, `HomeCollections`, `HomeAtelier`, `HomeFinalCta`, `HomeFooter`;
   - `CheckoutPage` — це `CheckoutContactSection`, `CheckoutDeliverySection`, `CheckoutOrderSummary`, `CheckoutSteps`, `CheckoutSuccess`, спільне поле `CheckoutField` і схема `src/schemas/checkoutSchema.js`;
   - `ProductPage` — це `ProductDetails`, `ProductGallery`, `ProductPurchase`, `ProductSpecs`, `RelatedProducts`;
-  - `IntroCurtain` використовує `IntroScene` та `IntroIcons` (SVG-іконки в окремому файлі);
   - `Header` і `Footer` використовують спільний `BrandMark`, а пошук винесено в `HeaderSearch`.
-- **Стан**: Zustand відповідає лише за клієнтський стан — `cartStore` (`{ id, qty }`), `favoritesStore` (`ids`) і `uiStore` (`isCartOpen`, `isMenuOpen`, `toast`, `closePanels`). Форма чекауту живе в React Hook Form + `FormProvider`, тому секції форми читають `register`/`errors`/`useWatch` через `useFormContext` без prop drilling. Локальні `useState` залишились тільки для суто локального UI (кількість товару, відкритий Select, фаза інтро). Серверні дані зберігаються в API-хуках `useProducts`/`useProduct`, а не в Zustand.
+- **Стан**: Zustand відповідає лише за клієнтський стан — `cartStore` (`{ id, qty }`), `favoritesStore` (`ids`) і `uiStore` (`isCartOpen`, `isMenuOpen`, `toast`, `closePanels`). Форма чекауту живе в React Hook Form + `FormProvider`, тому секції форми читають `register`/`errors`/`useWatch` через `useFormContext` без prop drilling. Локальні `useState` залишились тільки для суто локального UI (кількість товару, відкритий Select). Серверні дані зберігаються в API-хуках `useProducts`/`useProduct`, а не в Zustand.
 - **Code splitting**: усі сторінки, крім головної, завантажуються через `React.lazy` + `Suspense` (`PageLoader`). Важкі залежності форми (`react-hook-form`, `zod`) винесені в окремий чанк `CheckoutPage`, тому основний бандл зменшився.
 - **MSW стартує в App**: `main.jsx` тепер лише монтує `<BrowserRouter><App /></BrowserRouter>`. Хук `useMockApi()` викликається в `App.jsx`, через `src/mocks/start.js` запускає Service Worker і повертає `isApiReady`; поки мок-API стартує, `App` показує `PageLoader`. Це гарантує, що перші `fetch`-запити не підуть раніше, ніж MSW буде готовий.
 - **MSW API**: `src/mocks/handlers.js` описує `GET /api/products`, `GET /api/products/:id` і `POST /api/orders`, а `src/mocks/browser.js` + `public/mockServiceWorker.js` перехоплюють справжні `fetch`-запити (їх видно у вкладці Network). `src/api/http.js` — fetch-клієнт з `AbortSignal`, `ApiError` і базою `VITE_API_URL` або `/api`; `src/api/products.js` містить `getProducts()` / `getProductById()`, `src/api/orders.js` — `createOrder()`.
@@ -129,9 +128,6 @@ flowchart TD
   HomePage --> HomeAtelier
   HomePage --> HomeFinalCta
   HomePage --> HomeFooter
-  HomePage --> IntroCurtain
-  IntroCurtain --> IntroScene
-  IntroScene --> IntroIcons["IntroIcons (SVG)"]
 
   HomeAbout --> Reveal
   HomeFeatures --> Reveal
@@ -346,7 +342,7 @@ Lighthouse на `/` і `/catalog`: Accessibility 100, Best Practices 100, SEO 10
 
 - Компоненти й пропси, списки зі стабільними `key`.
 - 12 товарів і 3D-карусель на головній: моделі, стрілки, опис і параметри.
-- Анімована вітальна сторінка: інтро, банер, секції «Про магазин», «Фічі» з 3D-вітриною, колекції й ательє.
+- Вітальна сторінка: банер, секції «Про магазин», «Фічі» з 3D-вітриною, колекції й ательє.
 - `useEffect` для `document.title` і скролу на нову сторінку.
 - Керовані поля у формі оформлення.
 - ESLint і Prettier, `npm run lint` та `npm run format:check` проходять.

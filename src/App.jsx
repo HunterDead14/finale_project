@@ -1,5 +1,5 @@
-import { lazy, useCallback, useState } from 'react';
-import { Route, Routes, useLocation } from 'react-router-dom';
+import { lazy } from 'react';
+import { Route, Routes } from 'react-router-dom';
 import { PageLoader } from './components/PageLoader';
 import { SplitTransitionProvider } from './components/SplitTransition';
 import { useMockApi } from './hooks/useMockApi';
@@ -17,12 +17,6 @@ const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
 export default function App() {
   const isApiReady = useMockApi();
-  const { pathname } = useLocation();
-  const [hasSeenIntro, setHasSeenIntro] = useState(() => pathname !== '/');
-
-  const handleIntroSeen = useCallback(() => {
-    setHasSeenIntro(true);
-  }, []);
 
   if (!isApiReady) {
     return (
@@ -38,10 +32,7 @@ export default function App() {
     <SplitTransitionProvider>
       <Routes>
         <Route element={<HomeLayout />}>
-          <Route
-            path="/"
-            element={<HomePage shouldPlayIntro={!hasSeenIntro} onIntroSeen={handleIntroSeen} />}
-          />
+          <Route path="/" element={<HomePage />} />
         </Route>
 
         <Route element={<SiteLayout />}>
