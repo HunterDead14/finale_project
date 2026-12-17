@@ -1,6 +1,5 @@
 import { lazy } from 'react';
 import { Route, Routes } from 'react-router-dom';
-import { PageLoader } from './components/PageLoader';
 import { SplitTransitionProvider } from './components/SplitTransition';
 import { useMockApi } from './hooks/useMockApi';
 import { HomeLayout } from './layouts/HomeLayout';
@@ -16,17 +15,7 @@ const AboutPage = lazy(() => import('./pages/AboutPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
 export default function App() {
-  const isApiReady = useMockApi();
-
-  if (!isApiReady) {
-    return (
-      <div className="app">
-        <main id="main-content" className="app-main" tabIndex={-1}>
-          <PageLoader label="Готуємо сцену…" />
-        </main>
-      </div>
-    );
-  }
+  useMockApi();
 
   return (
     <SplitTransitionProvider>

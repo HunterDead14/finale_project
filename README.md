@@ -71,7 +71,7 @@ npm run preview
   - `Header` і `Footer` використовують спільний `BrandMark`, а пошук винесено в `HeaderSearch`.
 - **Стан**: Zustand відповідає лише за клієнтський стан — `cartStore` (`{ id, qty }`), `favoritesStore` (`ids`) і `uiStore` (`isCartOpen`, `isMenuOpen`, `toast`, `closePanels`). Форма чекауту живе в React Hook Form + `FormProvider`, тому секції форми читають `register`/`errors`/`useWatch` через `useFormContext` без prop drilling. Локальні `useState` залишились тільки для суто локального UI (кількість товару, відкритий Select). Серверні дані зберігаються в API-хуках `useProducts`/`useProduct`, а не в Zustand.
 - **Code splitting**: усі сторінки, крім головної, завантажуються через `React.lazy` + `Suspense` (`PageLoader`). Важкі залежності форми (`react-hook-form`, `zod`) винесені в окремий чанк `CheckoutPage`, тому основний бандл зменшився.
-- **MSW стартує в App**: `main.jsx` тепер лише монтує `<BrowserRouter><App /></BrowserRouter>`. Хук `useMockApi()` викликається в `App.jsx`, через `src/mocks/start.js` запускає Service Worker і повертає `isApiReady`; поки мок-API стартує, `App` показує `PageLoader`. Це гарантує, що перші `fetch`-запити не підуть раніше, ніж MSW буде готовий.
+- **MSW стартує в App**: `main.jsx` тепер лише монтує `<BrowserRouter><App /></BrowserRouter>`. Хук `useMockApi()` викликається в `App.jsx` і через `src/mocks/start.js` запускає Service Worker. `App` одразу рендерить маршрути — без окремого екрана завантаження. Щоб перші `fetch`-запити не пішли раніше, ніж MSW буде готовий, `apiRequest` у `src/api/http.js` перед `fetch` чекає на той самий проміс `startMockWorker()`.
 - **MSW API**: `src/mocks/handlers.js` описує `GET /api/products`, `GET /api/products/:id` і `POST /api/orders`, а `src/mocks/browser.js` + `public/mockServiceWorker.js` перехоплюють справжні `fetch`-запити (їх видно у вкладці Network). `src/api/http.js` — fetch-клієнт з `AbortSignal`, `ApiError` і базою `VITE_API_URL` або `/api`; `src/api/products.js` містить `getProducts()` / `getProductById()`, `src/api/orders.js` — `createOrder()`.
 - **MSW лише для `/api/*`**: на початку fetch-обробника `public/mockServiceWorker.js` додано bypass для навігації, `/models/*.glb`, зображень та інших статичних файлів. Тому в консолі немає попереджень MSW для Glb-моделей і немає помилок passthrough під час перезавантаження сторінки. Якщо перегенерувати воркер через `npx msw init public/`, цей блок треба повернути.
 - **Реальний API**: якщо задати `VITE_API_URL` (див. `.env.example`), MSW не запускається, і ті самі запити йдуть на реальний REST API. Без змінної (dev і Vercel-демо) працює MSW-мок.
@@ -117,8 +117,6 @@ flowchart TD
   PageTransitionSite --> FavoritesPage
   PageTransitionSite --> AboutPage
   PageTransitionSite --> NotFoundPage
-
-  App -. "поки MSW стартує" .-> PageLoaderApp["PageLoader"]
 
   HomePage --> HomeHero
   HomePage --> HomeBrandMarquee
@@ -189,7 +187,7 @@ flowchart TD
 flowchart TD
   ProductsDb[("src/data/products.js")]
   Msw[("src/mocks/handlers.js<br/>MSW: GET/POST /api/*")]
-  Http[("src/api/http.js<br/>fetch + VITE_API_URL / /api + ApiError")]
+  Http[("src/api/http.js<br/>fetch + VITE_API_URL / /api + ApiError<br/>await startMockWorker()")]
   ProductsApi[("src/api/products.js")]
   OrdersApi[("src/api/orders.js")]
   Showcase[("src/data/showcaseModels.js")]

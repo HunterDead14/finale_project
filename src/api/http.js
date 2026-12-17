@@ -1,4 +1,7 @@
+import { startMockWorker } from '../mocks/start';
+
 const API_BASE = (import.meta.env.VITE_API_URL ?? '/api').replace(/\/+$/, '');
+const usesMockApi = !import.meta.env.VITE_API_URL;
 
 export class ApiError extends Error {
   constructor(message, { status = 0, code = 'API_ERROR' } = {}) {
@@ -6,6 +9,16 @@ export class ApiError extends Error {
     this.name = 'ApiError';
     this.status = status;
     this.code = code;
+  }
+}
+
+async function waitForMockApi() {
+  if (!usesMockApi) return;
+
+  try {
+    await startMockWorker();
+  } catch {
+    // Якщо MSW не запустився, запит усе одно піде у fetch і поверне помилку в UI.
   }
 }
 
@@ -24,8 +37,11 @@ async function readErrorMessage(response) {
 
 /**
  * Спільний fetch-клієнт для реального API або MSW-моку (коли VITE_API_URL не задано).
+ * Перед першим fetch чекає, поки Service Worker буде готовий перехоплювати /api/*.
  */
 export async function apiRequest(path, { method = 'GET', body, signal, headers } = {}) {
+  await waitForMockApi();
+
   const hasBody = body !== undefined;
   let response;
 
