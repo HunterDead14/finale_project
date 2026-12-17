@@ -270,11 +270,11 @@
 
 @media (max-width: 1120px) {
   .primary-nav {
-    gap: 14px;
+    gap: 20px;
   }
 
   .search-inline {
-    width: 140px;
+    width: 150px;
   }
 }
 
@@ -305,45 +305,5 @@
 
   .footer-bottom {
     flex-direction: column;
-  }
-}
-
-/* N!KO Club: баланс бонусів у шапці */
-.bonus-link {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  padding: 6px 10px;
-  border: 1px solid var(--gold-hairline);
-  border-radius: var(--radius);
-  font-size: 12px;
-  line-height: 18px;
-  color: var(--ivory);
-  white-space: nowrap;
-  transition:
-    border-color 180ms var(--ease-atelier),
-    color 180ms var(--ease-atelier);
-}
-
-.bonus-link:hover {
-  border-color: var(--gold);
-  color: var(--gold-hover);
-}
-
-.bonus-link-label {
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ivory-55);
-}
-
-.bonus-link strong {
-  font-weight: 500;
-  color: var(--gold);
-}
-
-@media (max-width: 1280px) {
-  .bonus-link {
-    display: none;
   }
 }

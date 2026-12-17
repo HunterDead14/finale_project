@@ -22,7 +22,6 @@ import {
   type CheckoutFormOutput,
 } from '../schemas/checkoutSchema';
 import { useCartStore } from '../store/cartStore';
-import { calculateCashback, calculateMaxBonus, useLoyaltyStore } from '../store/loyaltyStore';
 import type { OrderPayload, OrderResponse } from '../types/order';
 
 const DEFAULT_VALUES: CheckoutFormInput = {
@@ -36,17 +35,6 @@ const DEFAULT_VALUES: CheckoutFormInput = {
   comment: '',
   consent: false,
 };
-
-interface CompletedOrder {
-  order: OrderResponse;
-  bonusUsed: number;
-  bonusEarned: number;
-}
-
-interface OrderMutationVariables {
-  payload: OrderPayload;
-  bonusUsed: number;
-}
 
 function buildOrderPayload(
   values: CheckoutFormOutput,
@@ -79,13 +67,9 @@ function buildOrderPayload(
 export default function CheckoutPage() {
   const { lines, subtotal, isLoading, error, retry } = useCartDetails();
   const clearCart = useCartStore((state) => state.clear);
-  const bonusBalance = useLoyaltyStore((state) => state.balance);
-  const addBonus = useLoyaltyStore((state) => state.addBonus);
-  const spendBonus = useLoyaltyStore((state) => state.spendBonus);
   const queryClient = useQueryClient();
-  const [success, setSuccess] = useState<CompletedOrder | null>(null);
+  const [success, setSuccess] = useState<OrderResponse | null>(null);
   const [serverError, setServerError] = useState('');
-  const [useBonus, setUseBonus] = useState(false);
 
   useDocumentTitle(success ? 'Замовлення прийнято' : 'Оформлення');
 
@@ -100,25 +84,14 @@ export default function CheckoutPage() {
     formState: { isSubmitting },
   } = methods;
 
-  const maxBonus = calculateMaxBonus(subtotal, bonusBalance);
-  const appliedBonus = useBonus ? maxBonus : 0;
-  const payableTotal = Math.max(0, subtotal - appliedBonus);
-  const cashbackPreview = calculateCashback(payableTotal);
-
   const orderMutation = useMutation({
-    mutationFn: ({ payload }: OrderMutationVariables) => createOrder(payload),
+    mutationFn: (payload: OrderPayload) => createOrder(payload),
     onMutate: () => {
       setServerError('');
     },
-    onSuccess: (order, variables) => {
-      const bonusEarned = calculateCashback(order.total);
-
-      if (variables.bonusUsed > 0) spendBonus(variables.bonusUsed);
-      if (bonusEarned > 0) addBonus(bonusEarned);
-
+    onSuccess: (order) => {
       clearCart();
-      setSuccess({ order, bonusUsed: variables.bonusUsed, bonusEarned });
-
+      setSuccess(order);
       // Після запису інвалідуємо кеш товарів: каталог і сторінка деталей
       // отримають свіжі дані з API (наявність, ціни).
       void queryClient.invalidateQueries({ queryKey: queryKeys.products });
@@ -140,10 +113,7 @@ export default function CheckoutPage() {
     setServerError('');
 
     try {
-      await orderMutation.mutateAsync({
-        payload: buildOrderPayload(values, lines, payableTotal),
-        bonusUsed: appliedBonus,
-      });
+      await orderMutation.mutateAsync(buildOrderPayload(values, lines, subtotal));
     } catch {
       // Помилку вже показано через onError мутації.
     }
@@ -155,13 +125,7 @@ export default function CheckoutPage() {
   };
 
   if (success) {
-    return (
-      <CheckoutSuccess
-        order={success.order}
-        bonusUsed={success.bonusUsed}
-        bonusEarned={success.bonusEarned}
-      />
-    );
+    return <CheckoutSuccess order={success} />;
   }
 
   if (isLoading) {
@@ -223,17 +187,7 @@ export default function CheckoutPage() {
             </form>
           </FormProvider>
 
-          <CheckoutOrderSummary
-            lines={lines}
-            subtotal={subtotal}
-            bonusBalance={bonusBalance}
-            maxBonus={maxBonus}
-            useBonus={useBonus}
-            onToggleBonus={setUseBonus}
-            appliedBonus={appliedBonus}
-            payableTotal={payableTotal}
-            cashbackPreview={cashbackPreview}
-          />
+          <CheckoutOrderSummary lines={lines} subtotal={subtotal} />
         </div>
       </div>
     </div>

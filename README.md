@@ -14,8 +14,7 @@
 - Каталог із 12 інструментів із REST API: пошук, фільтри за категорією, брендом, ціною й наявністю, сортування. Стан фільтрів живе в URL.
 - Картка інструменту з характеристиками, кількістю, обраним і додаванням у кошик.
 - Кошик у двох виглядах: висувна панель і окрема сторінка; дані товарів підтягуються з кешу TanStack Query.
-- **N!KO Club — програма лояльності:** 5% кешбеку бонусами після кожного замовлення, списання до 30% суми наступного замовлення, баланс бонусів у шапці, футері, мобільному меню та на сторінці `/loyalty`. Баланс зберігається в `localStorage` (Zustand `persist`).
-- Оформлення замовлення: React Hook Form + Zod, валідація, POST-запит на запис, помилка сервера, success-екран. На сторінці оформлення можна застосувати бонуси; після успішного замовлення кошик очищається, бонуси списуються/нараховуються, а кеш товарів інвалідується.
+- Оформлення замовлення: React Hook Form + Zod, валідація, POST-запит на запис, помилка сервера, success-екран. Після успішного замовлення кошик очищається, а кеш товарів інвалідується.
 - Обране з збереженням у `localStorage`.
 - Адаптивна навігація, мобільне меню, 404, сторінка ательє.
 - Доступність: skip-link, нативний `<dialog>` з focus trap, `aria-invalid`, `aria-describedby`, `aria-live`, клавіатурний сценарій.
@@ -26,7 +25,7 @@
 - Vite 8, React 19, React Router 7
 - **TypeScript 6** (`strict: true`, `noUnusedLocals`, `noUnusedParameters`, `verbatimModuleSyntax`, без `any`)
 - **TanStack Query 5** — серверні дані, кеш, мутація замовлення, інвалідація
-- Zustand 5 — клієнтський стан (кошик, обране, лояльність, UI)
+- Zustand 5 — клієнтський стан (кошик, обране, UI)
 - React Hook Form 7 + Zod 4 + `@hookform/resolvers`
 - Three.js 0.187 + React Three Fiber 9 + Drei 10
 - CSS із дизайн-токенами, Cormorant Garamond + Manrope
@@ -50,7 +49,7 @@ npm run lint         # ESLint (TypeScript + React Hooks + Fast Refresh)
 npm run format       # Prettier --write
 npm run format:check # Prettier --check
 npm run typecheck    # tsc --noEmit
-npm run test         # Vitest (6 файлів, 16 тестів)
+npm run test         # Vitest (6 файлів, 13 тестів)
 npm run test:watch   # Vitest у watch-режимі
 npm run build        # tsc --noEmit && vite build
 npm run preview      # перегляд production-збірки (разом із /api)
@@ -67,7 +66,6 @@ npm run preview      # перегляд production-збірки (разом із
 | `/product/:id` | сторінка інструменту (id із параметра URL)  |
 | `/cart`        | кошик                                       |
 | `/checkout`    | форма оформлення                            |
-| `/loyalty`     | N!KO Club: баланс бонусів і правила кешбеку |
 | `/favorites`   | обране                                      |
 | `/about`       | ательє                                      |
 | `*`            | 404                                         |
@@ -99,7 +97,7 @@ src/
   pages/                     сторінки + тести сторінок
   query/queryClient.ts       createQueryClient, queryKeys
   schemas/checkoutSchema.ts  Zod-схема та типи входу/виходу форми
-  store/                     cartStore, favoritesStore, loyaltyStore, uiStore, stores.test.ts
+  store/                     cartStore, favoritesStore, uiStore, stores.test.ts
   styles/                    tokens.css, layout.css, catalog.css, drawer.css, pages.css,
                              home.css, split.css, states.css
   test/                      setup.ts, render.tsx, fixtures.ts
@@ -133,8 +131,8 @@ vercel.json                  includeFiles для functions + SPA rewrite, що �
 
 - Ключів API немає: обидва API публічні та працюють із браузера. DummyJSON підтримує CORS.
 - **Каталог** віддають власні Vercel Functions зі спільним обробником `server/api.ts` і даними `server/data/products.ts`. Для локальної розробки й `npm run preview` той самий обробник підключено як Vite middleware (`server/viteApi.ts`, плагін `nikoApiPlugin` у `vite.config.ts`), тому `npm run dev` робить справжні `fetch`-запити на `/api/*` без MSW.
-- `vercel.json` містить `includeFiles` (`server`, `src/types`), щоб Vercel Functions бачили спільний обробник, і rewrite для SPA (`/((?!api).*)` → `/index.html`), який не перехоплює `/api/*` — прямі посилання на `/product/3` чи `/loyalty` після оновлення не дають 404.
-- **Запис** іде в публічний DummyJSON `POST /carts/add` (імітація, дозволена умовою для теми «Інтернет-магазин»). Сервер повертає створений кошик; після успіху застосунок сам очищає кошик, списує/нараховує бонуси й інвалідує кеш товарів. Після перезавантаження сторінки каталог знову показує початкові дані — це очікувано для імітованого запису.
+- `vercel.json` містить `includeFiles` (`server`, `src/types`), щоб Vercel Functions бачили спільний обробник, і rewrite для SPA (`/((?!api).*)` → `/index.html`), який не перехоплює `/api/*` — прямі посилання на `/product/3` після оновлення не дають 404.
+- **Запис** іде в публічний DummyJSON `POST /carts/add` (імітація, дозволена умовою для теми «Інтернет-магазин»). Сервер повертає створений кошик; після успіху застосунок сам очищає кошик і інвалідує кеш товарів. Після перезавантаження сторінки каталог знову показує початкові дані — це очікувано для імітованого запису.
 - Production перевірено 17.12.2026: `GET https://store-sandy-nu-43.vercel.app/api/products` повертає 12 товарів, `GET /api/product?id=3` — Neumann U87 Ai, `/product/3` відкривається напряму, а повний сценарій замовлення з сайту створює кошик у DummyJSON (`N!KO-0209`) і показує success-екран.
 - Щоб перевірити стан помилки API вручну, запустіть dev-сервер із недоступним `VITE_API_URL` (наприклад, `VITE_API_URL=https://invalid.example`) або вимкніть мережу: каталог і сторінка товару покажуть `ErrorState` з кнопкою «Спробувати ще раз». Стани loading / error / empty також покриті тестами з підміненим API.
 
@@ -143,7 +141,7 @@ vercel.json                  includeFiles для functions + SPA rewrite, що �
 - `src/query/queryClient.ts` — `QueryClient` (staleTime 60 с, retry 1, без refetch на фокус) і фабрика ключів: `['products']`, `['products', 'detail', id]`.
 - `src/hooks/useProducts.ts` і `src/hooks/useProduct.ts` — тонкі обгортки над `useQuery`. Вони передають `signal` із `queryFn` у `fetch`, тому під час швидкої навігації або зміни id попередні запити скасовуються, а застарілі дані не показуються. Публічний інтерфейс хуків (`status`, `data`/`product`, `error`, `retry`) збережено для компонентів.
 - `src/hooks/useCartDetails.ts` — власний хук, який поєднує клієнтський кошик Zustand (`{ id, qty }`) із серверними товарами з кешу `['products']` через `useMemo`; його читають `CartDrawer`, `CartPage`, `CheckoutPage` (а `Header` рахує кількість примітивним селектором).
-- `CheckoutPage` використовує `useMutation`: `mutationFn` викликає `createOrder` (`src/api/orders.ts`), `onSuccess` очищає кошик, оновлює бонуси N!KO, показує success-екран і викликає `queryClient.invalidateQueries({ queryKey: ['products'] })` — активні запити каталогу/деталей перезапитуються, а закешовані деталі стають stale.
+- `CheckoutPage` використовує `useMutation`: `mutationFn` викликає `createOrder` (`src/api/orders.ts`), `onSuccess` очищає кошик, показує success-екран і викликає `queryClient.invalidateQueries({ queryKey: ['products'] })` — активні запити каталогу/деталей перезапитуються, а закешовані деталі стають stale.
 - `src/api/http.ts` — спільний типізований `fetch`-клієнт із `AbortSignal`, `ApiError` і необов'язковим `baseUrl`; `src/api/products.ts` і `src/api/orders.ts` — окремі модулі API, у компонентах `fetch` немає.
 
 ## Дерево компонентів
@@ -172,7 +170,6 @@ flowchart TD
   PageOutletSite --> ProductPage
   PageOutletSite --> CartPage
   PageOutletSite --> CheckoutPage
-  PageOutletSite --> LoyaltyPage
   PageOutletSite --> FavoritesPage
   PageOutletSite --> AboutPage
   PageOutletSite --> NotFoundPage
@@ -229,7 +226,6 @@ flowchart TD
   CheckoutContactSection --> CheckoutField
   CheckoutDeliverySection --> CheckoutField
 
-  LoyaltyPage --> Link["Link до /catalog, /cart"]
   CartPage --> EmptyState
   CartPage --> ErrorState
   CartPage --> PageLoader
@@ -262,7 +258,6 @@ flowchart TD
   DummyJson[("DummyJSON<br/>POST /carts/add")]
   CartStore[("Zustand cartStore<br/>items: {id, qty} + persist")]
   FavStore[("Zustand favoritesStore<br/>ids + persist")]
-  LoyaltyStore[("Zustand loyaltyStore<br/>balance, totalEarned + persist")]
   UiStore[("Zustand uiStore<br/>isCartOpen, isMenuOpen, toast")]
   CartDetails[("useCartDetails<br/>useMemo")]
 
@@ -290,7 +285,6 @@ flowchart TD
   OrdersApi --> Http
   Http -- "https://dummyjson.com/carts/add" --> DummyJson
   CheckoutPage -- "onSuccess: clearCart()" --> CartStore
-  CheckoutPage -- "onSuccess: spendBonus / addBonus" --> LoyaltyStore
   CheckoutPage -- "onSuccess: invalidateQueries(['products'])" --> QueryCache
 
   CartStore -- "totalQty (селектор)" --> Header
@@ -300,9 +294,6 @@ flowchart TD
   FavStore --> Header
   FavStore --> ProductCard
   FavStore --> FavoritesPage
-  LoyaltyStore -- "balance" --> Header
-  LoyaltyStore -- "balance, totalEarned" --> LoyaltyPage
-  LoyaltyStore -- "balance, maxBonus" --> CheckoutPage
   UiStore --> Header
   UiStore --> CartDrawer
   UiStore --> MobileMenu
@@ -358,22 +349,22 @@ flowchart TD
 
 Vitest 5 + React Testing Library + `@testing-library/jest-dom` + `@testing-library/user-event`, середовище jsdom. Конфігурація — у `vite.config.ts` (`test`), setup — `src/test/setup.ts`, хелпер рендеру з `QueryClientProvider` + `MemoryRouter` — `src/test/render.tsx`, фікстури — `src/test/fixtures.ts`. API підмінюється через `vi.mock('../api/products')` і `vi.mock('../api/orders')`; в інтеграційному тесті `src/App.test.tsx` підміна підключена на рівні всього `App`.
 
-`npm test` — **6 файлів, 16 тестів, усі проходять**:
+`npm test` — **6 файлів, 13 тестів, усі проходять**:
 
-| Файл                                      | Що перевіряє                                                                                                                                                                                                                                        |
-| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/App.test.tsx`                        | роутер і layout-и на рівні App із підміненим API: `/catalog` → клік по товару → `/product/:id`; маршрут `/loyalty`; 404 для невідомого шляху                                                                                                        |
-| `src/pages/CatalogPage.test.tsx`          | стан завантаження → список із підміненого API; помилка з кнопкою повтору й повторний запит; порожній результат фільтра й скидання фільтрів                                                                                                          |
-| `src/pages/ProductPage.test.tsx`          | завантаження товару за `:id` із маршруту, передавання `AbortSignal` в API; 404 → `NotFoundPage`, якщо API повернув `null`                                                                                                                           |
-| `src/pages/CheckoutPage.test.tsx`         | валідація Zod з `aria-invalid`/`aria-describedby`; успішна мутація: payload, success, очищення кошика, нарахування бонусів, `invalidateQueries(['products'])`; списання бонусів (до 30%) і кешбек на сплачену суму; помилка сервера не очищає кошик |
-| `src/components/layout/CartFlow.test.tsx` | спільний стан Zustand: лічильник у `Header`, баланс бонусів у шапці й вміст `CartDrawer`; відкриття/закриття compound-панелі `Drawer`                                                                                                               |
-| `src/store/stores.test.ts`                | `cartStore` (додавання, сумування кількості, видалення, очищення), `favoritesStore` (перемикання, очищення), `loyaltyStore` (кешбек, ліміт 30%, нарахування/списання)                                                                               |
+| Файл                                      | Що перевіряє                                                                                                                                                                    |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/App.test.tsx`                        | роутер і layout-и на рівні App із підміненим API: `/catalog` → клік по товару → `/product/:id`; 404 для невідомого шляху                                                        |
+| `src/pages/CatalogPage.test.tsx`          | стан завантаження → список із підміненого API; помилка з кнопкою повтору й повторний запит; порожній результат фільтра й скидання фільтрів                                      |
+| `src/pages/ProductPage.test.tsx`          | завантаження товару за `:id` із маршруту, передавання `AbortSignal` в API; 404 → `NotFoundPage`, якщо API повернув `null`                                                       |
+| `src/pages/CheckoutPage.test.tsx`         | валідація Zod з `aria-invalid`/`aria-describedby`; успішна мутація: payload, success-екран, очищення кошика, `invalidateQueries(['products'])`; помилка сервера не очищає кошик |
+| `src/components/layout/CartFlow.test.tsx` | спільний стан Zustand: лічильник у `Header` і вміст `CartDrawer`; відкриття/закриття compound-панелі `Drawer`                                                                   |
+| `src/store/stores.test.ts`                | `cartStore` (додавання, сумування кількості, видалення, очищення) і `favoritesStore` (перемикання, очищення)                                                                    |
 
 ## TypeScript (рівень A)
 
 - `tsconfig.json`: `strict: true`, `noUnusedLocals`, `noUnusedParameters`, `noFallthroughCasesInSwitch`, `verbatimModuleSyntax`, `jsx: react-jsx`, `moduleResolution: bundler`; у `include` — `src`, `server`, `api`, `vite.config.ts`.
 - Типи предметної області — `src/types/catalog.ts` (`Product`, `ProductSpec`, `ProductsResponse`), `src/types/order.ts` (`OrderPayload`, `OrderResponse`, `DeliveryMethod`), `src/types/showcase.ts`.
-- Типізовано пропси всіх компонентів, стан Zustand (`create<CartState>()(...)`, `create<LoyaltyState>()(...)`), відповіді API (`apiRequest<T>`), вхід/вихід форми (`CheckoutFormInput` / `CheckoutFormOutput` через `z.input`/`z.output`), події, R3F-сцену (`THREE.Object3D`, `THREE.Mesh`, `THREE.Group`).
+- Типізовано пропси всіх компонентів, стан Zustand (`create<CartState>()(...)`), відповіді API (`apiRequest<T>`), вхід/вихід форми (`CheckoutFormInput` / `CheckoutFormOutput` через `z.input`/`z.output`), події, R3F-сцену (`THREE.Object3D`, `THREE.Mesh`, `THREE.Group`).
 - `any` у коді немає (лише `expect.any(AbortSignal)` у тесті). `npm run typecheck` і `npm run build` (`tsc --noEmit && vite build`) проходять без помилок.
 - ESLint налаштовано на `**/*.{ts,tsx}` через `typescript-eslint`, правила React Hooks і Fast Refresh збережені; `@typescript-eslint/no-explicit-any` входить у recommended-конфіг.
 
@@ -381,20 +372,19 @@ Vitest 5 + React Testing Library + `@testing-library/jest-dom` + `@testing-libra
 
 Перевірено **axe-core 4.10.2** (рушій axe DevTools) із тегами WCAG 2.1 A/AA (17.12.2026, локальний dev, після завершення анімації `PageTransition`):
 
-| Екран                                    | Порушення |
-| ---------------------------------------- | --------- |
-| `/` (вітальна)                           | 0         |
-| `/catalog` (у т.ч. відкритий Select)     | 0         |
-| `/product/1`                             | 0         |
-| `/cart` (порожній)                       | 0         |
-| `/checkout` (порожній)                   | 0         |
-| `/checkout` (з товаром і блоком бонусів) | 0         |
-| `/loyalty`                               | 0         |
-| `/favorites`                             | 0         |
-| `/about`                                 | 0         |
-| `/nope` (404)                            | 0         |
-| відкритий кошик (`CartDrawer`)           | 0         |
-| відкрите мобільне меню                   | 0         |
+| Екран                                | Порушення |
+| ------------------------------------ | --------- |
+| `/` (вітальна)                       | 0         |
+| `/catalog` (у т.ч. відкритий Select) | 0         |
+| `/product/1`                         | 0         |
+| `/cart` (порожній)                   | 0         |
+| `/checkout` (порожній)               | 0         |
+| `/checkout` (з товаром у кошику)     | 0         |
+| `/favorites`                         | 0         |
+| `/about`                             | 0         |
+| `/nope` (404)                        | 0         |
+| відкритий кошик (`CartDrawer`)       | 0         |
+| відкрите мобільне меню               | 0         |
 
 Примітка: під час самої анімації входу сторінки (`opacity` у `PageTransition`) axe може тимчасово фіксувати `color-contrast`; після завершення анімації порушень немає. Перед захистом треба окремо прогнати розширення axe DevTools у Chrome на задеплоєному сайті й додати скріншот у README — це вимога курсу.
 
@@ -403,7 +393,7 @@ Vitest 5 + React Testing Library + `@testing-library/jest-dom` + `@testing-libra
 ## Кастомний компонент і роутер
 
 - **Кастомний компонент:** `src/components/ui/Select.tsx` — доступний select-only combobox за ARIA APG (клавіатура ↑ ↓ Home End Enter Esc, `aria-activedescendant`, закриття по кліку поза меню) для сортування каталогу. Другий приклад — compound `Drawer` на нативному `<dialog>`.
-- **Роутер:** React Router 7; вкладені layout-маршрути `HomeLayout`/`SiteLayout`, lazy-сторінки, динамічний `/product/:id`, новий `/loyalty`, 404 `*`. Навігаційні посилання — `Link`/`NavLink`, переходи між головною та каталогом — через `SplitLink` із `SplitTransitionProvider`.
+- **Роутер:** React Router 7; вкладені layout-маршрути `HomeLayout`/`SiteLayout`, lazy-сторінки, динамічний `/product/:id`, 404 `*`. Навігаційні посилання — `Link`/`NavLink`, переходи між головною та каталогом — через `SplitLink` із `SplitTransitionProvider`.
 
 ## Відповіді на коментарі попереднього рев'ю (14.12.2026)
 
@@ -412,12 +402,12 @@ Vitest 5 + React Testing Library + `@testing-library/jest-dom` + `@testing-libra
 | «Мок апі має бути в App» / «Замокати апі»             | Рантайм тепер працює з реальним публічним REST API (Vercel Functions `/api/*` + DummyJSON для запису), тому MSW у `App` більше не потрібен. Для тестів API підмінюється через `vi.mock`: у `src/App.test.tsx` підміна підключена на рівні всього `App` (роутер + layout-и + сторінки), а сторінкові тести підміняють модулі API. Якщо викладач наполягатиме на MSW у рантаймі, його можна повернути як окремий dev-режим, не змінюючи production-API. |
 | «Функцію перенести на рівень layout»                  | `useScrollToTop()` викликається в `HomeLayout` і `SiteLayout`; спільний рендер lazy-сторінки (`Suspense` + `PageTransition` + `Outlet`) винесено в `PageOutlet` (`src/layouts/PageOutlet.tsx`) і використовується обома layout-ами замість дублювання.                                                                                                                                                                                                |
 | «Порозібратися з перенесенням HomeLayout-компонентів» | `HomeLayout` містить лише `<main>` і `PageOutlet`; секції головної — у `components/home/`, layout-компоненти — у `components/layout/`, спільні UI-компоненти — у `components/ui/`, feature-компоненти — у `components/catalog`, `components/product`, `components/checkout`.                                                                                                                                                                          |
-| «Проаналізувати return та флоудіаграму»               | Додано розділ «Структура проєкту» з описом ланцюжка `return` від `main.tsx` до сторінок і секцій; Mermaid-діаграми дерева компонентів і потоку даних оновлено під фактичний код (включно з `PageOutlet`, `loyaltyStore`, новими шляхами після реструктуризації).                                                                                                                                                                                      |
+| «Проаналізувати return та флоудіаграму»               | Додано розділ «Структура проєкту» з описом ланцюжка `return` від `main.tsx` до сторінок і секцій; Mermaid-діаграми дерева компонентів і потоку даних оновлено під фактичний код (включно з `PageOutlet` і новими шляхами після реструктуризації).                                                                                                                                                                                                     |
 | «Проаналізувати / реалізувати компонентний підхід»    | Великі сторінки розбиті на feature-компоненти; повторювані стани й контроли — в `components/ui`; `PageOutlet` прибирає дублювання layout-ів; `Drawer` — Compound Components; `ProductCard` — `React.memo`.                                                                                                                                                                                                                                            |
-| «Лояльність добавити»                                 | Реалізовано **N!KO Club**: `loyaltyStore` (Zustand + `persist`), 5% кешбеку після замовлення, списання до 30% кошика на checkout, сторінка `/loyalty`, баланс у шапці/футері/мобільному меню, повідомлення на success-екрані, тести.                                                                                                                                                                                                                  |
+| «Лояльність добавити» (імовірно «лояут»)              | Уточнено: ідеться про layout, а не про програму лояльності. Layout-структура описана вище: `HomeLayout`/`SiteLayout` + `PageOutlet`, layout-компоненти в `components/layout/`; окрему програму лояльності не додано.                                                                                                                                                                                                                                  |
 | «Layout у App та main»                                | `main.tsx` монтує застосунок із провайдерами (`StrictMode`, `QueryClientProvider`, `BrowserRouter`); `App.tsx` оголошує `Routes` і прив'язує `HomeLayout`/`SiteLayout`; самі layout-и — в `src/layouts/`.                                                                                                                                                                                                                                             |
 | «Кастомний компонент»                                 | `Select` (ARIA combobox) і compound `Drawer` на `<dialog>`; обидва використовуються в реальних сценаріях (сортування каталогу, кошик, мобільне меню).                                                                                                                                                                                                                                                                                                 |
-| «Роутер»                                              | React Router 7: вкладені layout-маршрути, lazy-сторінки, `:id`, `/loyalty`, 404.                                                                                                                                                                                                                                                                                                                                                                      |
+| «Роутер»                                              | React Router 7: вкладені layout-маршрути, lazy-сторінки, `:id`, 404.                                                                                                                                                                                                                                                                                                                                                                                  |
 
 ## Анімації та 3D
 
@@ -485,7 +475,7 @@ Gibson Les Paul Standard і Gibson ES-335 залишені з локальним
 
 ### D — зроблено
 
-- React Router, вкладені layout-маршрути, lazy-сторінки, маршрут `/product/:id`, `/loyalty`, 404, `vercel.json` із rewrite, що не зачіпає `/api`.
+- React Router, вкладені layout-маршрути, lazy-сторінки, маршрут `/product/:id`, 404, `vercel.json` із rewrite, що не зачіпає `/api`.
 - Публічний REST API: `GET /api/products`, `GET /api/product?id=` (Vercel Functions + спільний обробник для Vite dev/preview), `POST https://dummyjson.com/carts/add` для запису.
 - Модулі API: `src/api/http.ts`, `src/api/products.ts`, `src/api/orders.ts`; `fetch` лише в `http.ts`.
 - Стани loading / error / retry / empty: `CatalogSkeleton`, `PageLoader`, `ErrorState`, `EmptyState`.
@@ -493,7 +483,7 @@ Gibson Les Paul Standard і Gibson ES-335 залишені з локальним
 
 ### C — зроблено
 
-- Спільний стан у Zustand (за §2 бібліотека стану замінює `useReducer`/Context): кошик, обране, лояльність, UI.
+- Спільний стан у Zustand (за §2 бібліотека стану замінює `useReducer`/Context): кошик, обране, UI.
 - Власні хуки: `useCartDetails`, `useCatalogFilters`, `useDocumentTitle`, `useProducts`, `useProduct`, `useScrollToTop`.
 - Форма React Hook Form + Zod із POST-запитом, `aria-invalid`, `aria-describedby`, фокусом на першій помилці, банером серверної помилки й success-екраном.
 - axe-core без порушень на всіх маршрутах і відкритих панелях.
@@ -501,14 +491,14 @@ Gibson Les Paul Standard і Gibson ES-335 залишені з локальним
 
 ### B — зроблено
 
-- Zustand для кошика, обраного, лояльності й UI-стану; серверні дані не дублюються в сторі.
+- Zustand для кошика, обраного й UI-стану; серверні дані не дублюються в сторі.
 - Compound Components (`Drawer`) із контекстом і нативним `<dialog>` + обґрунтування в README.
 
 ### A — зроблено
 
 - TanStack Query замість власного коду запитів: `useQuery` з ключами `['products']` і `['products', 'detail', id]`, `useMutation` для форми чекауту, `invalidateQueries({ queryKey: ['products'] })` після успіху; `AbortSignal` передається у `fetch`.
 - Мемоізація `ProductCard` через `React.memo`, проблема знайдена й виміряна React Profiler: 48 → 0 рендерів карток, `actualDuration` 27.4 → 3.6 мс (числа «до/після» — вище).
-- Тести Vitest 5 + React Testing Library: 6 файлів, 16 тестів; `npm test` проходить; форма, лояльність і асинхронні запити перевіряються з підміненим API, зокрема на рівні `App`.
+- Тести Vitest 5 + React Testing Library: 6 файлів, 13 тестів; `npm test` проходить; форма й асинхронні запити перевіряються з підміненим API, зокрема на рівні `App`.
 - TypeScript зі `strict: true`, без `any`; типізовано пропси, стан, форму, відповіді API та 3D-сцену; `tsc --noEmit` без помилок, входить у `npm run build`.
 
 ## Що залишилося зробити вручну
@@ -520,6 +510,6 @@ Gibson Les Paul Standard і Gibson ES-335 залишені з локальним
 ## Використання AI
 
 - Дизайн-макет: Juice (генерація HTML/CSS-концепту).
-- Реалізація: OpenCode з моделлю DeepSeek — каркас Vite, компоненти, стилі, валідація, перевірки. Оновлення до рівня A (міграція на строгий TypeScript, TanStack Query, публічний REST API замість MSW, тести Vitest + RTL, вимірювання React Profiler, реструктуризація компонентів, N!KO Club, README) виконано в OpenCode з моделлю DeepSeek V4.1 Flash; усі зміни перевірено `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test`, `npm run build` і ручними сценаріями в браузері (каталог, товар, кошик, замовлення через DummyJSON, бонуси, axe-core 4.10.2).
+- Реалізація: OpenCode з моделлю DeepSeek — каркас Vite, компоненти, стилі, валідація, перевірки. Оновлення до рівня A (міграція на строгий TypeScript, TanStack Query, публічний REST API замість MSW, тести Vitest + RTL, вимірювання React Profiler, реструктуризація компонентів, README) виконано в OpenCode з моделлю DeepSeek V4.1 Flash; усі зміни перевірено `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test`, `npm run build` і ручними сценаріями в браузері (каталог, товар, кошик, замовлення через DummyJSON, axe-core 4.10.2).
 - Зображення: Open Icecat для 10 товарів, локальні рендери Juice для Gibson, редакційні фото Unsplash; обробка та складання — Sharp поза застосунком.
 - 3D: моделі надані автором проєкту; оптимізація `gltf-transform`, сцена й освітлення — React Three Fiber + Drei.

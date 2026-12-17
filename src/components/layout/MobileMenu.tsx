@@ -35,9 +35,6 @@ export function MobileMenu() {
           <Link to="/favorites" onClick={closeMenu}>
             Обране
           </Link>
-          <Link to="/loyalty" onClick={closeMenu}>
-            N!KO Club
-          </Link>
           <Link to="/about" onClick={closeMenu}>
             Ательє
           </Link>

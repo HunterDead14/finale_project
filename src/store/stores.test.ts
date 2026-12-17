@@ -1,13 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { useCartStore } from './cartStore';
 import { useFavoritesStore } from './favoritesStore';
-import { calculateCashback, calculateMaxBonus, useLoyaltyStore } from './loyaltyStore';
 
 describe('Zustand-стори', () => {
   beforeEach(() => {
     useCartStore.setState({ items: [] });
     useFavoritesStore.setState({ ids: [] });
-    useLoyaltyStore.setState({ balance: 0, totalEarned: 0 });
     window.localStorage.clear();
   });
 
@@ -44,23 +42,5 @@ describe('Zustand-стори', () => {
 
     useFavoritesStore.getState().clear();
     expect(useFavoritesStore.getState().ids).toEqual([]);
-  });
-
-  it('loyaltyStore нараховує, списує бонуси й обмежує списання 30% кошика', () => {
-    expect(calculateCashback(156000)).toBe(7800);
-    expect(calculateMaxBonus(156000, 5000)).toBe(5000);
-    expect(calculateMaxBonus(1000, 5000)).toBe(300);
-
-    useLoyaltyStore.getState().addBonus(7800);
-    expect(useLoyaltyStore.getState()).toMatchObject({ balance: 7800, totalEarned: 7800 });
-
-    useLoyaltyStore.getState().spendBonus(5000);
-    expect(useLoyaltyStore.getState().balance).toBe(2800);
-
-    useLoyaltyStore.getState().spendBonus(99999);
-    expect(useLoyaltyStore.getState().balance).toBe(0);
-
-    useLoyaltyStore.getState().reset();
-    expect(useLoyaltyStore.getState()).toMatchObject({ balance: 0, totalEarned: 0 });
   });
 });

@@ -7,7 +7,6 @@ import App from './App';
 import { getProductById, getProducts } from './api/products';
 import { useCartStore } from './store/cartStore';
 import { useFavoritesStore } from './store/favoritesStore';
-import { useLoyaltyStore } from './store/loyaltyStore';
 import { useUiStore } from './store/uiStore';
 import { productFixtures, productsResponseFixture } from './test/fixtures';
 import { createTestQueryClient } from './test/render';
@@ -38,7 +37,6 @@ describe('App — роутер, layout-маршрути та підмінени�
     mockedGetProductById.mockReset();
     useCartStore.setState({ items: [] });
     useFavoritesStore.setState({ ids: [] });
-    useLoyaltyStore.setState({ balance: 0, totalEarned: 0 });
     useUiStore.setState({ isCartOpen: false, isMenuOpen: false, toast: '' });
   });
 
@@ -61,15 +59,6 @@ describe('App — роутер, layout-маршрути та підмінени�
       '1',
       expect.objectContaining({ signal: expect.any(AbortSignal) }),
     );
-  });
-
-  it('відкриває сторінку N!KO Club за маршрутом /loyalty', async () => {
-    useLoyaltyStore.setState({ balance: 1250, totalEarned: 1250 });
-
-    renderApp('/loyalty');
-
-    expect(await screen.findByRole('heading', { name: 'N!KO Club' })).toBeInTheDocument();
-    expect(screen.getByText('Доступні бонуси')).toBeInTheDocument();
   });
 
   it('показує 404 для невідомого маршруту', async () => {

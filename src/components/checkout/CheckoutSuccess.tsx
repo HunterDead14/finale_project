@@ -5,11 +5,9 @@ import { formatPrice } from '../../utils/format';
 
 interface CheckoutSuccessProps {
   order: OrderResponse;
-  bonusUsed: number;
-  bonusEarned: number;
 }
 
-export function CheckoutSuccess({ order, bonusUsed, bonusEarned }: CheckoutSuccessProps) {
+export function CheckoutSuccess({ order }: CheckoutSuccessProps) {
   return (
     <div className="checkout-page">
       <div className="page-shell checkout-page-inner">
@@ -24,20 +22,6 @@ export function CheckoutSuccess({ order, bonusUsed, bonusEarned }: CheckoutSucce
             <strong>{formatPrice(order.total)}</strong> прийнято. Ми зв’яжемося протягом години, щоб
             підтвердити деталі доставки.
           </p>
-          {(bonusUsed > 0 || bonusEarned > 0) && (
-            <p className="success-bonus">
-              {bonusUsed > 0 && (
-                <>
-                  Списано бонусів: <strong>{formatPrice(bonusUsed)}</strong>.{' '}
-                </>
-              )}
-              {bonusEarned > 0 && (
-                <>
-                  Нараховано бонусів: <strong>+{formatPrice(bonusEarned)}</strong>.
-                </>
-              )}
-            </p>
-          )}
           <Link to="/catalog" className="btn-primary">
             До колекції
           </Link>
