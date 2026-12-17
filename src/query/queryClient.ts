@@ -1,0 +1,22 @@
+import { QueryClient } from '@tanstack/react-query';
+
+export const queryKeys = {
+  products: ['products'] as const,
+  product: (id: string) => ['products', 'detail', id] as const,
+};
+
+export function createQueryClient(): QueryClient {
+  return new QueryClient({
+    defaultOptions: {
+      queries: {
+        staleTime: 60_000,
+        gcTime: 5 * 60_000,
+        retry: 1,
+        refetchOnWindowFocus: false,
+      },
+      mutations: {
+        retry: 0,
+      },
+    },
+  });
+}

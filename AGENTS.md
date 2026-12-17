@@ -4,8 +4,8 @@
 
 **N!KO Store** — інтернет-магазин музичних інструментів і студійного обладнання. Це фінальний проєкт з дисципліни «Розробка вебзастосунків на React».
 
-- **Цільовий рівень:** B (83–90 балів). Рівні накопичувальні: E → D → C → B.
-- **Стек:** Vite 8, React 19, React Router 7, Zustand 5, React Hook Form 7, Zod 4, Lucide React, CSS.
+- **Цільовий рівень:** A (91–100 балів). Рівні накопичувальні: E → D → C → B → A.
+- **Стек:** Vite 8, React 19, React Router 7, TypeScript 6 (`strict`), TanStack Query 5, Zustand 5, React Hook Form 7, Zod 4, Three.js + React Three Fiber + Drei, Vitest 5 + React Testing Library, Lucide React, CSS.
 - **Мова UI:** українська. Валюта — `₴`. Тон — спокійний, впевнений, без окликів і хайпу.
 - **Node.js:** 24 LTS, npm 11.
 - **Репозиторій:** окремий, не `react-labs`. Деплой — Vercel.
@@ -14,54 +14,52 @@
 
 ## Поточний стан
 
-Фронтенд працює: вітальна сторінка з 3D-героєм і перемикачем товарів, 12 товарів у каталозі, картка товару, кошик, оформлення, обране, ательє, 404, мобільне меню. Є Zustand, Compound Components, RHF + Zod, page transitions, reveal-анімації, axe без порушень.
+Рівень A реалізовано в коді: строгий TypeScript, публічний REST API (`GET /api/products`, `GET /api/product?id=` як Vercel Functions + Vite middleware для dev/preview; `POST https://dummyjson.com/carts/add` для запису), TanStack Query (`useQuery`/`useMutation`/інвалідація), Zustand, Compound Components (`Drawer`), RHF + Zod, `React.memo` на `ProductCard` із вимірюванням Profiler, 11 тестів Vitest + RTL, axe-core 0 порушень.
 
-**Ще не закрито для рівня B:**
+**Ще не закрито вручну:**
 
-1. Публічний REST API. Каталог бере дані з `src/data/products.js`, `src/api/orders.js` — імітація POST.
-2. Стани loading / error / retry та скасування запитів (`AbortController`).
-3. Деплой на Vercel.
-4. Скріншот перевірки axe DevTools у README.
-5. Дві презентації за темами лекцій.
+1. Push у GitHub і перевірка Vercel-деплою (Vercel Functions на `/api/*`, повний сценарій замовлення).
+2. Скріншот перевірки axe DevTools у README.
+3. Дві презентації за темами лекцій.
+4. Усний захист і зміна коду наживо.
 
-Не заявляй рівень B завершеним, поки ці пункти не виконані.
+Не заявляй рівень A захищеним, поки ці пункти не виконані.
 
 ## Команди
 
 ```bash
-npm run dev          # http://localhost:5173
-npm run lint         # ESLint
+npm run dev          # http://localhost:5173 (разом із /api через Vite middleware)
+npm run lint         # ESLint (typescript-eslint)
 npm run format       # Prettier --write
 npm run format:check # Prettier --check
-npm run build        # production build у dist/
-npm run preview      # перегляд збірки
+npm run typecheck    # tsc --noEmit
+npm run test         # Vitest run
+npm run build        # tsc --noEmit && vite build
+npm run preview      # перегляд збірки (разом із /api)
 ```
 
-Після будь-якої зміни коду обов’язково запусти `npm run lint`, `npm run format:check` і `npm run build`. У звіті вкажи результат кожної команди. Не вигадуй перевірки, яких не запускав.
+Після будь-якої зміни коду обов’язково запусти `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run test` і `npm run build`. У звіті вкажи результат кожної команди. Не вигадуй перевірки, яких не запускав.
 
 ## Структура
 
-- `src/main.jsx` — точка входу, `BrowserRouter`.
-- `src/App.jsx` — маршрути, layout, глобальні панелі.
-- `src/pages/` — `HomePage`, `CatalogPage`, `ProductPage`, `CartPage`, `CheckoutPage`, `FavoritesPage`, `AboutPage`, `NotFoundPage`.
-- `src/components/` — `Header`, `Footer`, `CartDrawer`, `MobileMenu`, `Drawer`, `PageTransition`, `Reveal`, `ProductCard`, `FilterRail`, `ActiveFilters`, `EmptyState`, `QuantityStepper`, `Toast`.
-- `src/components/home/HeroShowcase.jsx` — hero-карусель: стрілки, nav, панель опису, відкриття modal.
-- `src/components/home/Hero3DScene.jsx` — WebGL-сцена: Canvas, моделі, світло, OrbitControls, fallback.
-- `src/components/home/modelUtils.js` — нормалізація GLB через `Box3`, матеріали й масштаб.
-- `src/components/home/StudioRig.jsx` — `RoomEnvironment` + PMREM для PBR-світла.
-- `src/components/home/ModelViewerModal.jsx` / `ModelViewerScene.jsx` — великий 3D-перегляд із цитатою та історією.
-- `src/store/` — `cartStore`, `favoritesStore`, `uiStore` (Zustand + `persist`).
-- `src/hooks/` — `useCartDetails`, `useCatalogFilters`, `useDocumentTitle`, `useScrollToTop`.
-- `src/api/` — модуль запитів. Зараз `orders.js` (імітація).
-- `src/data/products.js` — тимчасовий локальний каталог на 12 товарів.
-- `src/data/showcaseModels.js` — три 3D-моделі hero: назви, описи, цитати, історія, GLB, орієнтація.
-- `src/data/reviews.js` — демонстраційні відгуки для вітальної.
-- `src/utils/format.js` — `formatPrice`, `formatModels`, `formatItems`.
-- `src/styles/` — `tokens.css`, `layout.css`, `catalog.css`, `drawer.css`, `pages.css`, `home.css`.
-- `public/images/products/` — локальні 3D-рендери та фото Open Icecat.
-- `public/images/editorial/` — локальні редакційні фото Unsplash.
-- `public/models/` — три GLB-моделі hero: `electric-guitar.glb` (Jackson Soloist), `hurdy-gurdy.glb`, `yamaha-synth.glb`.
-- `vercel.json` — rewrite для SPA.
+- `src/main.tsx` — точка входу: `QueryClientProvider`, `BrowserRouter`, стилі.
+- `src/App.tsx` — провайдер transition і маршрути.
+- `src/pages/` — `HomePage`, `CatalogPage`, `ProductPage`, `CartPage`, `CheckoutPage`, `FavoritesPage`, `AboutPage`, `NotFoundPage` + тести сторінок.
+- `src/components/` — `Header`, `Footer`, `CartDrawer`, `MobileMenu`, `Drawer`, `PageTransition`, `Reveal`, `ProductCard` (memo), `FilterRail`, `ActiveFilters`, `EmptyState`, `ErrorState`, `PageLoader`, `CatalogSkeleton`, `QuantityStepper`, `Select`, `Toast`, `SplitTransition`.
+- `src/components/home/` — hero-секції, `HeroShowcase`, `Hero3DScene`, `ModelViewerModal`, `ModelViewerScene`, `modelUtils`, `StudioRig`.
+- `src/components/product/` і `src/components/checkout/` — секції сторінок товару й оформлення.
+- `src/store/` — `cartStore`, `favoritesStore`, `uiStore` (Zustand + `persist` де потрібно).
+- `src/hooks/` — `useProducts`, `useProduct` (обгортки `useQuery`), `useCartDetails`, `useCatalogFilters`, `useDocumentTitle`, `useScrollToTop`.
+- `src/api/` — `http.ts` (типізований `fetch` + `ApiError`), `products.ts`, `orders.ts` (DummyJSON).
+- `src/query/queryClient.ts` — `createQueryClient`, `queryKeys`.
+- `src/types/` — `catalog.ts`, `order.ts`, `showcase.ts`.
+- `src/schemas/checkoutSchema.ts` — Zod-схема та типи входу/виходу.
+- `src/data/products.ts` — дані каталогу, які віддає серверний обробник; `src/data/showcaseModels.ts` — 3D-моделі hero.
+- `src/test/` — `setup.ts`, `render.tsx`, `fixtures.ts`.
+- `server/` — `api.ts` (спільний обробник `/api/*`), `viteApi.ts` (Vite middleware для dev/preview).
+- `api/` — Vercel Functions `products.ts` і `product.ts` (Web Standard `fetch`).
+- `public/images/`, `public/models/` — локальні фото й GLB.
+- `vercel.json` — SPA rewrite `/((?!api).*)` → `/index.html`.
 - `README.md` — обов’язковий звіт для курсу.
 
 ## Дизайн-система
@@ -74,31 +72,28 @@ npm run preview      # перегляд збірки
 - Сітка: максимум 1280px, 8px шкала, 12 колонок.
 - Не додавай неон, фіолетові градієнти, glassmorphism, мармур, «крипто»-3D та декоративні блоби.
 - 3D-контент — це інструменти, а не UI-прикраси. Справжній WebGL є лише в hero; на інших сторінках — фото товарів.
-- Hero-карусель має три моделі з `src/data/showcaseModels.js`: обрана в центрі, інші з боків/позаду. Не додавай модель без запису в цьому файлі.
+- Hero-карусель має три моделі з `src/data/showcaseModels.ts`: обрана в центрі, інші з боків/позаду. Не додавай модель без запису в цьому файлі.
 - Панель hero оновлюється разом із моделлю: brand, category, name, priceLabel, description, specs. Не залишай статичні підписи під 3D.
 - Клік по активній моделі або кнопка «Роздивитися в 3D» має відкривати великий перегляд; side-модель — перемикати активну.
 - Великий перегляд — нативний `<dialog>`: focus trap, Esc, блокування скролу, кнопка закриття. Усередині — більший canvas, цитата, історія й параметри з `showcaseModels`.
 - Стрілки та кнопки моделей — доступні кнопки з `aria-label`/`aria-pressed`; модель обертається OrbitControls, а не свайпом усього слайдера.
-- Зображення товарів — локальні файли в `public/images/products/`. Не гарячі посилання на `tryjuice.ai`, `icecat.biz`, Unsplash/Pexels та інші зовнішні URL.
-- Частина фото — з Open Icecat, оброблені у 4:5 WebP на темному полотні; Gibson-моделі — локальні рендери Juice, бо в Icecat немає цих гітар. Джерело кожної позиції — у полі `imageSource` (`src/data/products.js`) і в README. Не змінюй модель або фото без оновлення цих даних.
-- Редакційні фото — локальні WebP з Unsplash, з підписом у README/інтерфейсі. Pexels/Unsplash API не викликай у клієнті: їхні ключі не мають потрапляти в бандл. Якщо додаєш нові фото — завантаж і оброби локально.
-- 3D-моделі — GLB (glTF 2.0), локальні в `public/models/`; не гарячі посилання. Перед додаванням стискай через `gltf-transform` (1K textures, без зайвих даних) і перевіряй розмір/орієнтацію.
+- Зображення товарів — локальні файли в `public/images/products/`. Не гарячі посилання на зовнішні URL.
+- Частина фото — з Open Icecat, оброблені у 4:5 WebP на темному полотні; Gibson-моделі — локальні рендери Juice. Джерело кожної позиції — у полі `imageSource` (`src/data/products.ts`) і в README. Не змінюй модель або фото без оновлення цих даних.
+- Редакційні фото — локальні WebP з Unsplash, з підписом у README/інтерфейсі. Pexels/Unsplash API не викликай у клієнті: їхні ключі не мають потрапляти в бандл.
+- 3D-моделі — GLB (glTF 2.0), локальні в `public/models/`; не гарячі посилання. Перед додаванням стискай через `gltf-transform` (1K textures) і перевіряй розмір/орієнтацію.
 - Зберігай контрастність: перевіряй axe після змін кольорів або тексту.
 
 ### Анімації та 3D
 
-- `PageTransition` (`src/components/PageTransition.jsx`) перемонтовує сторінку за `pathname` і дає fade + translate + blur. Не перезапускай анімацію на зміну query-параметрів каталогу.
-- `Reveal` (`src/components/Reveal.jsx`) — поява секцій через `IntersectionObserver` із `--reveal-delay`. Не додавай framer-motion або іншу анімаційну бібліотеку без узгодження.
+- `PageTransition` перемонтовує сторінку за `pathname` і дає fade + translate + blur. Не перезапускай анімацію на зміну query-параметрів каталогу.
+- `Reveal` — поява секцій через `IntersectionObserver` із `--reveal-delay`. Не додавай framer-motion або іншу анімаційну бібліотеку без узгодження.
 - 3D-герой — справжній WebGL на React Three Fiber. Моделі й великий перегляд вантажаться окремими lazy-чанками лише на головній.
 - Не додавай нові 3D-бібліотеки понад `three`, `@react-three/fiber`, `@react-three/drei` без узгодження. Не переписуй сцену на CSS-імітацію.
-- Моделі нормалізуй через `THREE.Box3` (центр, низ, масштаб), а не хардкодь scale під конкретний експорт. Спільна логіка — `modelUtils.js`.
-- Карусель: активна модель у центрі, дві інші — з боків/позаду, з меншим масштабом і прозорістю. Позиції/масштаб анімуються плавно; стрілки змінюють `activeIndex`.
-- OrbitControls — для огляду активної моделі; у hero обмежуй polar/azimuth і не вмикай zoom, щоб не ламати скрол. У модальному вікні zoom дозволений.
-- Світло — `RoomEnvironment` + PMREM (`StudioRig.jsx`) і звичайні spot/directional/point lights; не тягни зовнішні HDR. Не повертай важкий фоновий прямокутник: сцена має м’яко розчинятися в темному фоні.
-- GLB оптимізуй `gltf-transform` до 1K WebP-текстур; перевіряй, що файл відкривається у браузері й не тягне 4K PNG.
+- Моделі нормалізуй через `THREE.Box3` (центр, низ, масштаб), а не хардкодь scale. Спільна логіка — `src/components/home/modelUtils.ts`.
+- OrbitControls — для огляду активної моделі; у hero обмежуй polar/azimuth і не вмикай zoom. У модальному вікні zoom дозволений.
+- Світло — `RoomEnvironment` + PMREM (`StudioRig.tsx`) і звичайні spot/directional/point lights; не тягни зовнішні HDR.
 - Завжди лишай fallback: якщо WebGL недоступний — текст/постер, а опис моделі в панелі має бути доступним.
-- Клік по моделі та кнопка «Роздивитися в 3D» ведуть в один modal; не дублюй окрему логіку для кожного входу.
-- Поважай `prefers-reduced-motion`: CSS-анімації hero, marquee, reveal і page transition мають вимикатися. 3D-модель не рухається сама.
+- Поважай `prefers-reduced-motion`: CSS-анімації hero, marquee, reveal, split і page transition мають вимикатися. 3D-модель не рухається сама.
 - Не додавай анімацію заради анімації: кожен рух — 400–900ms, `--ease-atelier`, без bounce і scroll-jacking.
 
 ## React та архітектура
@@ -108,67 +103,75 @@ npm run preview      # перегляд збірки
 - Не копіюй похідні значення в state через `useEffect`. Обчислюй під час рендеру або в хуках.
 - Списки — зі стабільним `key` з даних, не з індексу.
 - Пропси читай деструктуризацією.
-- Семантичний HTML: `<button>` для дій, `<a>`/`Link` для навігації, `<label>` для кожного поля, `alt` для змістовних зображень.
+- Семантичний HTML: `<button>` для дій, `<a>`/`Link` для навігації, `<label>` для кожного поля, `alt` для змістових зображень.
 - Не використовуй `dangerouslySetInnerHTML`.
 - Не додавай `eslint-disable` і не вимикай правила. Виправляй причину.
-- Не повертай `setState` всередині `useEffect` для синхронізації стану. Для reset використовуй `key` на компоненті (як у `ProductPage`).
-- `useDocumentTitle` викликай на кожній сторінці. `useScrollToTop` — в `App`.
+- Не повертай `setState` всередині `useEffect` для синхронізації стану.
+- `useDocumentTitle` викликай на кожній сторінці. `useScrollToTop` — у layout.
 
-### Стан
+### Стан і серверні дані
 
 - **Клієнтський стан** — Zustand: кошик, обране, UI (панелі, toast).
-- **Серверні дані** — не дублюй у Zustand. Вони живуть в API-модулі та хуках запитів.
-- Кошик зберігає `{ id, qty }`, а не повний об’єкт товару. Похідні позиції й суму дає `useCartDetails`.
-- Фільтри каталогу — джерело істини в URL (`useSearchParams`). Не переноси їх у Zustand і не дублюй у локальному стані.
+- **Серверні дані** — TanStack Query (`['products']`, `['products', 'detail', id]`). Не дублюй їх у Zustand.
+- Кошик зберігає `{ id, qty }`, а не повний об’єкт товару. Похідні позиції й суму дає `useCartDetails` (поєднує кошик із кешем товарів).
+- Фільтри каталогу — джерело істини в URL (`useSearchParams`). Не переноси їх у Zustand.
 - Не створюй новий глобальний store без реальної потреби з різних гілок дерева.
+- Не повертай власний `useEffect`-код запитів замість TanStack Query.
 
 ### Патерн рівня B
 
-- `src/components/Drawer.jsx` — **Compound Components** на контексті й нативному `<dialog>`.
+- `src/components/Drawer.tsx` — **Compound Components** на контексті й нативному `<dialog>`.
 - Використовується двічі: `CartDrawer` і `MobileMenu`.
-- Не замінюй нативний `<dialog>` на div-модалку без focus trap. Не додавай `focus-trap-react` чи іншу бібліотеку без узгодження.
+- Не замінюй нативний `<dialog>` на div-модалку без focus trap. Не додавай `focus-trap-react` без узгодження.
 - Зберігай `aria-labelledby`, Esc, блокування скролу, повернення фокуса й закриття по кліку на backdrop.
-- HOC і render props не використовуй як «патерн для оцінки» — вони не рахуються.
+- HOC і render props не використовуй як «патерн для оцінки».
 
 ### Форми та доступність
 
-- Форма оформлення — React Hook Form + Zod. Не замінюй на ручну валідацію.
+- Форма оформлення — React Hook Form + Zod (`src/schemas/checkoutSchema.ts`). Не замінюй на ручну валідацію.
 - Зберігай `aria-invalid`, `aria-describedby`, `role="alert"` для помилок, фокус на першій помилці, банер серверної помилки.
 - Кожне поле має видимий `<label>`. Placeholder не замінює label.
 - Кнопки-іконки — з `aria-label`. Стани — з `aria-pressed` / `aria-expanded`.
-- Після змін UI проганяй axe-core (WCAG 2.1 A/AA) і Lighthouse. Ціль — 0 порушень.
+- Після змін UI проганяй axe-core (WCAG 2.1 A/AA). Ціль — 0 порушень.
 - Основний сценарій має проходити клавіатурою: skip-link, Tab, Enter, Esc.
 
 ## API
 
-Поточний каталог локальний, але для B потрібен **публічний REST API** з можливістю запису.
+- Каталог: `GET /api/products`, `GET /api/product?id=:id`. Обробник — `server/api.ts`; у production його викликають Vercel Functions `api/products.ts` і `api/product.ts`, у dev/preview — Vite middleware `server/viteApi.ts`.
+- Запис: `POST https://dummyjson.com/carts/add` у `src/api/orders.ts` (публічний DummyJSON, імітація запису).
+- `fetch` — лише в `src/api/http.ts`. Не роби `fetch` у компонентах.
+- Хуки `useProducts`/`useProduct` — тонкі обгортки `useQuery`, передають `signal` із `queryFn` у `fetch`.
+- Мутація форми — `useMutation` у `CheckoutPage`; після успіху `clearCart()` + `invalidateQueries({ queryKey: ['products'] })`.
+- Стани loading / error / retry / empty обов’язкові на всіх маршрутах із серверними даними.
+- `VITE_API_URL` — необов’язкове перевизначення бази API. Пам’ятай: усі `VITE_*` потрапляють у публічний бандл, секретів там бути не може.
+- Не використовуй API лише для читання — сценарій запису має працювати.
+- Не додавай MSW або інший мок у production-код; для тестів підміняй модулі API через `vi.mock`.
 
-Коли підключаєш API:
+## TypeScript
 
-1. Створи `src/api/products.js` з `getProducts({ signal })` і `getProductById(id, { signal })`.
-2. Перенеси запити в хуки `useProducts` / `useProduct` зі станами `idle | loading | success | error`, retry і `AbortController`.
-3. Додай skeleton, error-блок із кнопкою повтору та empty state.
-4. Не роби `fetch` всередині компонентів.
-5. Використовуй `VITE_API_URL`. Пам’ятай: усі `VITE_*` потрапляють у публічний бандл, секретів там бути не може.
-6. Оновлюй `README.md` і додай `.env.example`, якщо з’являється змінна.
-7. Не використовуй API лише для читання — для B потрібен сценарій запису (замовлення або створення сутності).
+- `strict: true`, без `any` (виняток — `expect.any(...)` у тестах). Типи предметної області — в `src/types/`.
+- Типізуй пропси, стан, події, відповіді API, форму (вхід/вихід через `z.input`/`z.output`) і 3D-об’єкти.
+- `verbatimModuleSyntax`: для типів використовуй `import type`.
+- `npm run typecheck` і `npm run build` мають проходити без помилок.
 
-Поки API не підключено, не називай рівень D закритим.
+## Мемоізація та Profiler
+
+- `ProductCard` обгорнуто в `React.memo`: не знімай це без нового вимірювання.
+- Не додавай мемоізацію заради мемоізації: якщо змінюєш рендер-логіку каталогу, перевір кількість рендерів через `<Profiler>` або React DevTools Profiler і онови числа «до/після» в README.
 
 ## Контент
 
 - Усі тексти — українською, без lorem ipsum.
 - Ціни — через `formatPrice`, кількість — через `formatModels` / `formatItems`.
-- Не додавай нефункціональні контроли (фейкові «360°», вибір покриття, який нічого не змінює). Або реалізуй, або не показуй.
+- Не додавай нефункціональні контроли. Або реалізуй, або не показуй.
 - Назви інструментів і характеристики — реалістичні, без вигаданих брендів.
 - Тон: «Тиша. Час обрати свій звук.», «Ця сторінка зійшла зі сцени.» — коротко, спокійно, без «!!».
 
 ## Залежності та конфіги
 
 - Не додавай, не видаляй і не оновлюй npm-пакети без узгодження. Поясни, навіщо пакет.
-- Не змінюй `eslint.config.js`, `.prettierrc.json`, `vite.config.js` і скрипти `package.json`, якщо задача не про них.
+- Не змінюй `eslint.config.js`, `.prettierrc.json`, `vite.config.ts`, `tsconfig.json` і скрипти `package.json`, якщо задача не про них.
 - Не запускай `npm audit fix --force`.
-- Не переводь проєкт на TypeScript без окремого рішення. Для B достатньо JS; для A — це окремий етап.
 - Не додавай CSS-фреймворк або UI-kit без узгодження.
 - Не коміть `node_modules`, `dist`, `.env.local`.
 
@@ -179,33 +182,33 @@ npm run preview      # перегляд збірки
 ```bash
 npm run lint
 npm run format:check
+npm run typecheck
+npm run test
 npm run build
 ```
 
 Додатково для UI-змін:
 
 - відкрий `http://localhost:5173/` і `http://localhost:5173/catalog`, перевір десктоп + 390px;
-- вітальна: 3D-герой, поява секцій, послуги, відгуки, CTA;
-- 3D-карусель: 3 моделі (Jackson, ліра, синтез), стрілки/кнопки, зміна назви/опису/параметрів;
-- 3D-огляд: OrbitControls обертає активну модель; side-моделі видно з боків/позаду;
-- клік по моделі та кнопка «Роздивитися в 3D» відкривають modal з великим canvas, цитатою й історією; Esc/кнопка/фон закривають;
-- каталог: 12 товарів, лічильники категорій 6/4/2;
+- вітальна: 3D-герой, поява секцій, колекції, CTA;
+- 3D-карусель і модалка: 3 моделі, стрілки/кнопки, OrbitControls, Esc/кнопка/фон;
+- каталог: 12 товарів із `/api/products`, лічильники категорій 6/4/2;
 - переходи між сторінками: fade/translate, без блимання й втрати скролу;
 - `prefers-reduced-motion`: анімації вимкнені;
 - фільтри, пошук, сортування;
 - додавання в кошик, зміна кількості, перехід у checkout;
-- валідація форми (порожня й валідна), success;
+- валідація форми (порожня й валідна), success, інвалідація товарів;
 - обране після перезавантаження;
-- 404;
+- 404 і невідомий id товару;
 - відкриття/закриття кошика й мобільного меню з клавіатури;
-- axe-core: 0 порушень;
+- axe-core: 0 порушень (після завершення анімації `PageTransition`);
 - консоль браузера: без помилок.
 
 ## Git, деплой і README
 
 - Проєкт — окремий репозиторій, не всередині `react-labs`.
-- Роби коміт після завершення кожного рівня. Історія комітів показує ріст застосунку.
-- Vercel: `vercel.json` уже є; після деплою впиши URL у README.
+- Роби коміт після завершення кожного рівня / логічного етапу.
+- Vercel: `vercel.json` уже є; після деплою перевір `/api/products`, `/api/product?id=3` і повний сценарій замовлення, а URL впиши в README.
 - `README.md` має містити:
   - що робить застосунок і заявлений рівень;
   - як запустити;
@@ -213,10 +216,11 @@ npm run build
   - дерево компонентів (E) і потік даних (C) у Mermaid;
   - результат axe (C);
   - обґрунтування патерну (B);
-  - вимірювання Profiler «до/після» (A, якщо ціль A);
+  - вимірювання Profiler «до/після» (A);
+  - опис API, тестів і TypeScript (A);
   - підсумок за рівнями;
   - використання AI: яким інструментом і для чого.
-- Для B потрібні дві презентації. Нагадуй про це, якщо людина планує захист.
+- Для C/B потрібні дві презентації. Нагадуй про це, якщо людина планує захист.
 
 ## Як працювати
 
@@ -226,22 +230,21 @@ npm run build
 4. Після змін — короткий звіт: що змінено, які перевірки запущено, що лишилося.
 5. Не вигадуй результати тестів, axe, Lighthouse чи деплою.
 
-## Визначення готовності для B
+## Визначення готовності для A
 
-- [x] E: компоненти, пропси, `useState`/`useEffect`, список з `key`, керована форма.
+- [x] E: компоненти, пропси, `useState`/`useEffect`, список з `key`, керована форма, Mermaid-дерево.
 - [x] E: `npm run lint` і `npm run format:check` проходять.
 - [x] D: маршрути, `:id`, 404, `vercel.json`.
-- [ ] D: публічний REST API, список + деталі.
-- [ ] D: loading / error + retry / empty.
-- [ ] D: скасування запитів через `AbortController`.
-- [x] C: спільний стан (Zustand замінює Context за §2).
-- [x] C: власний хук, що прибирає реальне дублювання.
-- [x] C: RHF + Zod, POST, `aria-invalid`, `aria-describedby`, success/error.
-- [x] C: axe без порушень на всіх маршрутах.
-- [x] C: Mermaid-діаграма потоку даних у README.
-- [x] B: Zustand для клієнтського стану.
-- [x] B: обґрунтований патерн (Compound Components) + розділ у README.
-- [ ] Деплой на Vercel.
-- [ ] README із усіма обов’язковими розділами (каркас є; бракує Vercel URL і скріншота axe).
+- [x] D: публічний REST API, список + деталі (`/api/products`, `/api/product?id=`).
+- [x] D: loading / error + retry / empty.
+- [x] D: скасування запитів через `AbortSignal`.
+- [x] C: спільний стан (Zustand), власний хук, RHF + Zod + POST, axe 0, Mermaid-потік даних.
+- [x] B: Zustand + Compound Components із обґрунтуванням.
+- [x] A: TanStack Query (`useQuery`, `useMutation`, інвалідація) замість власних запитів.
+- [x] A: мемоізація `ProductCard` із вимірюванням React Profiler «до/після» в README.
+- [x] A: тести Vitest + RTL (форма й асинхронні запити з підміненим API), `npm test` проходить.
+- [x] A: TypeScript `strict: true`, без `any`, `tsc --noEmit` без помилок.
+- [ ] Push і перевірка Vercel-деплою з Vercel Functions.
+- [ ] Скріншот axe DevTools у README.
 - [ ] Дві презентації.
 - [ ] Усний захист і зміна коду наживо.

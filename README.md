@@ -5,48 +5,57 @@
 - **Деплой (Vercel):** https://store-sandy-nu-43.vercel.app/
 - **Репозиторій:** https://github.com/HunterDead14/finale_project
 
-**Цільовий рівень:** B (83–90 балів). Поточний стан — робочий фронтенд; API працює через справжні `fetch`-запити з MSW-моком (за рекомендацією викладача), а для реального бекенду достатньо задати `VITE_API_URL`.
+**Заявлений рівень: A (91–100 балів).** Рівні накопичувальні: виконано вимоги E → D → C → B → A. На рівні A застосунок переведено на строгий TypeScript, TanStack Query, публічний REST API, мемоізацію з вимірюванням у React Profiler і тести Vitest + React Testing Library.
 
 ## Що вміє застосунок
 
 - Вітальна сторінка: банер із Telecaster, секції «Про магазин», «Фічі» з 3D-вітриною, колекції, ательє й фінальний CTA. Хедера на головній немає — він з'являється лише на внутрішніх сторінках.
-- 3D-карусель: електрична гітара, колісна ліра та синтезатор Yamaha. Обрана модель по центру, інші — з боків/позаду; стрілки й кнопки змінюють вибір, а панель показує назву, опис і параметри.
-- Обрану модель можна обертати мишею/пальцем (OrbitControls) і розглядати з різних боків.
-- Каталог із 12 інструментів: пошук, фільтри за категорією, брендом, ціною й наявністю, сортування. Стан фільтрів живе в URL.
+- 3D-карусель: електрична гітара, колісна ліра та синтезатор Yamaha. Обрана модель по центру, інші — з боків/позаду; стрілки й кнопки змінюють вибір, а панель показує назву, опис і параметри. Модель можна обертати мишею/пальцем (OrbitControls), а кнопка «Роздивитися в 3D» відкриває великий перегляд у нативному `<dialog>`.
+- Каталог із 12 інструментів із REST API: пошук, фільтри за категорією, брендом, ціною й наявністю, сортування. Стан фільтрів живе в URL.
 - Картка інструменту з характеристиками, кількістю, обраним і додаванням у кошик.
-- Кошик у двох виглядах: висувна панель і окрема сторінка.
-- Оформлення замовлення: React Hook Form + Zod, валідація, серверна помилка, success-екран.
+- Кошик у двох виглядах: висувна панель і окрема сторінка; дані товарів підтягуються з кешу TanStack Query.
+- Оформлення замовлення: React Hook Form + Zod, валідація, POST-запит на запис, помилка сервера, success-екран. Після успішного замовлення кошик очищається, а кеш товарів інвалідується.
 - Обране з збереженням у `localStorage`.
 - Адаптивна навігація, мобільне меню, 404, сторінка ательє.
 - Доступність: skip-link, нативний `<dialog>` з focus trap, `aria-invalid`, `aria-describedby`, `aria-live`, клавіатурний сценарій.
-- Товарні фото: 10 з Open Icecat, 2 локальні рендери Gibson; редакційні фото — Unsplash (докладніше — нижче).
+- Стани завантаження (скелетон каталогу, `PageLoader`), помилки з кнопкою повтору (`ErrorState`) і порожнього результату (`EmptyState`) на всіх маршрутах, де є серверні дані.
 
 ## Стек
 
 - Vite 8, React 19, React Router 7
-- Three.js 0.187 + React Three Fiber 9 + Drei 10
-- Zustand 5 (`persist` для кошика й обраного)
+- **TypeScript 6** (`strict: true`, `noUnusedLocals`, `noUnusedParameters`, `verbatimModuleSyntax`, без `any`)
+- **TanStack Query 5** — серверні дані, кеш, мутація замовлення, інвалідація
+- Zustand 5 — клієнтський стан (кошик, обране, UI)
 - React Hook Form 7 + Zod 4 + `@hookform/resolvers`
+- Three.js 0.187 + React Three Fiber 9 + Drei 10
 - CSS із дизайн-токенами, Cormorant Garamond + Manrope
-- ESLint 10 + Prettier 3
+- **Vitest 5 + React Testing Library + jest-dom + user-event** (jsdom)
+- ESLint 10 + `typescript-eslint` + Prettier 3
 - Lucide React для іконок
-- MSW 3 (Mock Service Worker) для API-моку через `fetch`
 
 ## Запуск
+
+Потрібен Node.js 24 LTS.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Збірка й перевірки:
+Скрипти:
 
 ```bash
-npm run lint
-npm run format:check
-npm run build
-npm run preview
+npm run lint         # ESLint (TypeScript + React Hooks + Fast Refresh)
+npm run format       # Prettier --write
+npm run format:check # Prettier --check
+npm run typecheck    # tsc --noEmit
+npm run test         # Vitest (11 тестів)
+npm run test:watch   # Vitest у watch-режимі
+npm run build        # tsc --noEmit && vite build
+npm run preview      # перегляд production-збірки (разом із /api)
 ```
+
+`.env.example` описує необов'язкову змінну `VITE_API_URL` (базовий URL API каталогу). За замовчуванням використовується `/api`. Секретів у змінних немає: усе, що потрапляє у `VITE_*`, бачить користувач.
 
 ## Маршрути
 
@@ -54,37 +63,36 @@ npm run preview
 | -------------- | ------------------------------------------- |
 | `/`            | вітальна сторінка N!KO Store                |
 | `/catalog`     | каталог, фільтри й пошук у query-параметрах |
-| `/product/:id` | сторінка інструменту                        |
+| `/product/:id` | сторінка інструменту (id із параметра URL)  |
 | `/cart`        | кошик                                       |
 | `/checkout`    | форма оформлення                            |
 | `/favorites`   | обране                                      |
 | `/about`       | ательє                                      |
 | `*`            | 404                                         |
 
-## Оптимізація, layout і API через MSW
+## Публічний REST API та робота з даними
 
-- **Layout через React Router**: `src/layouts/HomeLayout.jsx` (без хедера й футера) та `src/layouts/SiteLayout.jsx` (Header, Footer, CartDrawer, MobileMenu, Toast) рендерять `<Outlet />`. `useScrollToTop()` викликається всередині кожного layout, а `SiteLayout` при розмонтуванні закриває кошик і мобільне меню. `App.jsx` містить лише провайдери й декларацію маршрутів.
-- **Компонентний підхід**: великі JSX-файли розділені на окремі компоненти:
-  - `HomePage` компонує `HomeHero`, `HomeBrandMarquee`, `HomeAbout`, `HomeFeatures`, `HomeCollections`, `HomeAtelier`, `HomeFinalCta`, `HomeFooter`;
-  - `CheckoutPage` — це `CheckoutContactSection`, `CheckoutDeliverySection`, `CheckoutOrderSummary`, `CheckoutSteps`, `CheckoutSuccess`, спільне поле `CheckoutField` і схема `src/schemas/checkoutSchema.js`;
-  - `ProductPage` — це `ProductDetails`, `ProductGallery`, `ProductPurchase`, `ProductSpecs`, `RelatedProducts`;
-  - `Header` і `Footer` використовують спільний `BrandMark`, а пошук винесено в `HeaderSearch`.
-- **Стан**: Zustand відповідає лише за клієнтський стан — `cartStore` (`{ id, qty }`), `favoritesStore` (`ids`) і `uiStore` (`isCartOpen`, `isMenuOpen`, `toast`, `closePanels`). Форма чекауту живе в React Hook Form + `FormProvider`, тому секції форми читають `register`/`errors`/`useWatch` через `useFormContext` без prop drilling. Локальні `useState` залишились тільки для суто локального UI (кількість товару, відкритий Select). Серверні дані зберігаються в API-хуках `useProducts`/`useProduct`, а не в Zustand.
-- **Code splitting**: усі сторінки, крім головної, завантажуються через `React.lazy` + `Suspense` (`PageLoader`). Важкі залежності форми (`react-hook-form`, `zod`) винесені в окремий чанк `CheckoutPage`, тому основний бандл зменшився.
-- **MSW стартує в App**: `main.jsx` тепер лише монтує `<BrowserRouter><App /></BrowserRouter>`. Хук `useMockApi()` викликається в `App.jsx` і через `src/mocks/start.js` запускає Service Worker. `App` одразу рендерить маршрути — без окремого екрана завантаження. Щоб перші `fetch`-запити не пішли раніше, ніж MSW буде готовий, `apiRequest` у `src/api/http.js` перед `fetch` чекає на той самий проміс `startMockWorker()`.
-- **MSW API**: `src/mocks/handlers.js` описує `GET /api/products`, `GET /api/products/:id` і `POST /api/orders`, а `src/mocks/browser.js` + `public/mockServiceWorker.js` перехоплюють справжні `fetch`-запити (їх видно у вкладці Network). `src/api/http.js` — fetch-клієнт з `AbortSignal`, `ApiError` і базою `VITE_API_URL` або `/api`; `src/api/products.js` містить `getProducts()` / `getProductById()`, `src/api/orders.js` — `createOrder()`.
-- **MSW лише для `/api/*`**: на початку fetch-обробника `public/mockServiceWorker.js` додано bypass для навігації, `/models/*.glb`, зображень та інших статичних файлів. Тому в консолі немає попереджень MSW для Glb-моделей і немає помилок passthrough під час перезавантаження сторінки. Якщо перегенерувати воркер через `npx msw init public/`, цей блок треба повернути.
-- **Реальний API**: якщо задати `VITE_API_URL` (див. `.env.example`), MSW не запускається, і ті самі запити йдуть на реальний REST API. Без змінної (dev і Vercel-демо) працює MSW-мок.
-- **Стан запитів**: хуки `useProducts` і `useProduct` повертають `status` (`loading | success | error`), `error`, `retry`; попередні запити скасовуються через `AbortController`. Каталог показує `CatalogSkeleton`, сторінка товару — `PageLoader`, помилки — `ErrorState` з кнопкою повтору.
-- **Кастомний компонент**: `src/components/Select.jsx` — доступний select-only combobox (ARIA, клавіатура ↑ ↓ Home End Enter Esc, закриття по кліку поза меню) для сортування каталогу.
-- **Демонстрація помилки API**:
+### Ендпоінти
 
-  ```js
-  localStorage.setItem('niko:api-fail', '1'); // MSW повертатиме 503
-  localStorage.removeItem('niko:api-fail'); // вимкнути
-  ```
+| Метод | URL                               | Призначення                                                                   | Де реалізовано                      |
+| ----- | --------------------------------- | ----------------------------------------------------------------------------- | ----------------------------------- |
+| GET   | `/api/products`                   | список інструментів, категорії, бренди, лічильники                            | Vercel Function `api/products.ts`   |
+| GET   | `/api/product?id=:id`             | один інструмент за `id`; 404, якщо не знайдено                                | Vercel Function `api/product.ts`    |
+| POST  | `https://dummyjson.com/carts/add` | створення замовлення (імітація запису: DummyJSON повертає кошик, не зберігає) | `src/api/orders.ts` (публічний API) |
 
-  Після цього оновіть сторінку каталогу або товару — з'явиться стан помилки з кнопкою «Спробувати ще раз».
+- Ключів API немає: обидва API публічні та працюють із браузера. DummyJSON підтримує CORS.
+- **Каталог** віддають власні Vercel Functions із спільним обробником `server/api.ts`. Для локальної розробки й `npm run preview` той самий обробник підключено як Vite middleware (`server/viteApi.ts`, плагін `nikoApiPlugin` у `vite.config.ts`), тому `npm run dev` робить справжні `fetch`-запити на `/api/*` без MSW. У production запити йдуть у Vercel Functions із тим самим контрактом.
+- `vercel.json` містить rewrite для SPA (`/((?!api).*)` → `/index.html`), який не перехоплює `/api/*`, тому прямі посилання на `/product/3` після оновлення сторінки не дають 404.
+- **Запис** іде в публічний DummyJSON `POST /carts/add` (імітація, дозволена умовою для теми «Інтернет-магазин»). Сервер повертає створений кошик; після успіху застосунок сам очищає кошик і оновлює кеш товарів. Після перезавантаження сторінки каталог знову показує початкові дані — це очікувано для імітованого запису.
+- Щоб перевірити стан помилки API вручну, запустіть dev-сервер із недоступним `VITE_API_URL` (наприклад, `VITE_API_URL=https://invalid.example`) або вимкніть мережу: каталог і сторінка товару покажуть `ErrorState` з кнопкою «Спробувати ще раз». Стани loading / error / empty також покриті тестами з підміненим API.
+
+### TanStack Query (рівень A)
+
+- `src/query/queryClient.ts` — `QueryClient` (staleTime 60 с, retry 1, без refetch на фокус) і фабрика ключів: `['products']`, `['products', 'detail', id]`.
+- `src/hooks/useProducts.ts` і `src/hooks/useProduct.ts` — тонкі обгортки над `useQuery`. Вони передають `signal` із `queryFn` у `fetch`, тому під час швидкої навігації або зміни id попередні запити скасовуються, а застарілі дані не показуються. Публічний інтерфейс хуків (`status`, `data`/`product`, `error`, `retry`) збережено для компонентів.
+- `src/hooks/useCartDetails.ts` — власний хук, який поєднує клієнтський кошик Zustand (`{ id, qty }`) із серверними товарами з кешу `['products']` через `useMemo`; його читають `Header` (лічильник), `CartDrawer`, `CartPage`, `CheckoutPage`.
+- `CheckoutPage` використовує `useMutation`: `mutationFn` викликає `createOrder` (`src/api/orders.ts`), `onSuccess` очищає кошик, показує success-екран і викликає `queryClient.invalidateQueries({ queryKey: ['products'] })` — активні запити каталогу/деталей перезапитуються, а закешовані деталі стають stale.
+- `src/api/http.ts` — спільний типізований `fetch`-клієнт із `AbortSignal`, `ApiError` і необов'язковим `baseUrl`; `src/api/products.ts` і `src/api/orders.ts` — окремі модулі API, у компонентах `fetch` немає.
 
 ## Дерево компонентів
 
@@ -162,6 +170,8 @@ flowchart TD
   CheckoutPage --> FormProvider
   CheckoutPage --> CheckoutOrderSummary
   CheckoutPage --> CheckoutSuccess
+  CheckoutPage --> PageLoader
+  CheckoutPage --> ErrorState
   CheckoutPage --> EmptyState
   FormProvider --> CheckoutContactSection
   FormProvider --> CheckoutDeliverySection
@@ -169,12 +179,18 @@ flowchart TD
   CheckoutDeliverySection --> CheckoutField
 
   CartPage --> EmptyState
+  CartPage --> ErrorState
+  CartPage --> PageLoader
   FavoritesPage --> EmptyState
+  FavoritesPage --> ErrorState
+  FavoritesPage --> PageLoader
+  FavoritesPage --> ProductCard
 
   Header --> BrandMark
   Header --> HeaderSearch
   Footer --> BrandMark
   CartDrawer --> Drawer
+  CartDrawer --> ErrorState
   MobileMenu --> Drawer
   Drawer --> DrawerHeader["Drawer.Header / Title / Close"]
   Drawer --> DrawerBody["Drawer.Body"]
@@ -185,42 +201,48 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  ProductsDb[("src/data/products.js")]
-  Msw[("src/mocks/handlers.js<br/>MSW: GET/POST /api/*")]
-  Http[("src/api/http.js<br/>fetch + VITE_API_URL / /api + ApiError<br/>await startMockWorker()")]
-  ProductsApi[("src/api/products.js")]
-  OrdersApi[("src/api/orders.js")]
-  Showcase[("src/data/showcaseModels.js")]
-  Models[("public/models/*.glb")]
-  CartStore[("Zustand cartStore<br/>items, qty, persist")]
-  FavStore[("Zustand favoritesStore<br/>ids, persist")]
-  UiStore[("Zustand uiStore<br/>cart, menu, toast")]
+  QueryCache[("TanStack Query cache<br/>['products'] та ['products','detail',id]")]
   ProductsHook[("useProducts / useProduct")]
-  CartDetails[("useCartDetails")]
+  ProductsApi[("src/api/products.ts")]
+  Http[("src/api/http.ts<br/>fetch + AbortSignal + ApiError")]
+  VercelApi[("Vercel Functions<br/>api/products.ts, api/product.ts<br/>server/api.ts")]
+  DevApi[("Vite middleware<br/>server/viteApi.ts (dev/preview)")]
+  ProductsData[("src/data/products.ts")]
+  OrdersApi[("src/api/orders.ts")]
+  DummyJson[("DummyJSON<br/>POST /carts/add")]
+  CartStore[("Zustand cartStore<br/>items: {id, qty} + persist")]
+  FavStore[("Zustand favoritesStore<br/>ids + persist")]
+  UiStore[("Zustand uiStore<br/>isCartOpen, isMenuOpen, toast")]
+  CartDetails[("useCartDetails<br/>useMemo")]
 
-  App[("App.jsx")] -- "useMockApi() → startMockWorker()" --> Msw
+  ProductsHook <-- "queryKey, signal" --> QueryCache
+  ProductsHook -- "queryFn({ signal })" --> ProductsApi
   ProductsApi --> Http
-  OrdersApi --> Http
-  Http -- "без VITE_API_URL" --> Msw
-  Http -- "з VITE_API_URL" --> RealApi[("Реальний REST API")]
-  Msw --> ProductsDb
-  ProductsApi --> ProductsHook
-  ProductsHook --> CatalogPage
-  ProductsHook --> ProductPage
-  CatalogPage --> FilterRail
-  CatalogPage --> Select
-  CatalogPage --> ProductCard
-  Showcase --> HeroShowcase
-  Models --> Hero3DScene
-  ProductsDb --> HomeAbout
-  ProductsDb --> HomeCollections
-  ProductsDb --> FavoritesPage
-  ProductsDb --> CartDetails
+  Http -- "/api/*" --> VercelApi
+  Http -. "dev / preview" .-> DevApi
+  VercelApi --> ProductsData
+  DevApi --> ProductsData
+
+  CatalogPage --> ProductsHook
+  ProductPage --> ProductsHook
+  FavoritesPage --> ProductsHook
+  HomeAbout --> ProductsHook
+  HomeCollections --> ProductsHook
+
+  CartDetails --> ProductsHook
+  CartDetails --> CartStore
   CartDetails --> Header
   CartDetails --> CartDrawer
   CartDetails --> CartPage
   CartDetails --> CheckoutPage
-  CartStore --> Header
+
+  CheckoutPage -- "useMutation: createOrder(payload)" --> OrdersApi
+  OrdersApi --> Http
+  Http -- "https://dummyjson.com/carts/add" --> DummyJson
+  CheckoutPage -- "onSuccess: clearCart()" --> CartStore
+  CheckoutPage -- "onSuccess: invalidateQueries(['products'])" --> QueryCache
+
+  CartStore -- "totalQty (селектор)" --> Header
   CartStore --> CartDrawer
   CartStore --> CartPage
   CartStore --> CheckoutPage
@@ -231,14 +253,15 @@ flowchart TD
   UiStore --> CartDrawer
   UiStore --> MobileMenu
   UiStore --> Toast
-  CheckoutPage -- createOrder --> OrdersApi
-  OrdersApi -- success / error --> CheckoutPage
-  CheckoutPage -- clear --> CartStore
+
+  CatalogPage -- "props: product" --> ProductCard
+  CatalogPage -- "props: filters, meta" --> FilterRail
+  ProductPage -- "props: product, related" --> ProductDetails
 ```
 
 ## Патерн проєктування (рівень B)
 
-Обрано **Compound Components** для `Drawer` (`src/components/Drawer.jsx`): `Drawer.Header`, `Drawer.Title`, `Drawer.Body`, `Drawer.Footer`, `Drawer.Close` спілкуються з коренем через контекст.
+Обрано **Compound Components** для `Drawer` (`src/components/Drawer.tsx`): `Drawer.Header`, `Drawer.Title`, `Drawer.Body`, `Drawer.Footer`, `Drawer.Close` спілкуються з коренем через контекст (`DrawerContext`), а корінь керує нативним `<dialog>`.
 
 Патерн використано двічі: для кошика (`CartDrawer`) і мобільного меню (`MobileMenu`). Це реальна проблема, а не демонстрація:
 
@@ -246,7 +269,89 @@ flowchart TD
 - вміст панелей різний, тому монолітний `CartDrawer({ isOpen, onClose })` довелося б дублювати або роздувати пропсами;
 - нативний `<dialog>` дає focus trap та інертність фону без сторонніх бібліотек.
 
-Простий підхід із пропсами був би коротшим лише для однієї панелі. З двома панелями compound дає менше дублювання й стабільну доступність.
+Простий підхід із пропсами був би коротшим лише для однієї панелі. З двома панелями compound дає менше дублювання й стабільну доступність. Типізація збережена: `Drawer` має інтерфейс `DrawerComponent` зі статичними підкомпонентами.
+
+## Мемоізація та React Profiler (рівень A)
+
+### Знайдена проблема
+
+На сторінці каталогу кожне натискання клавіші в полі пошуку змінює query-параметр `q`, тому `CatalogPage` перерендерюється, а разом із нею — усі видимі `ProductCard`. При цьому об'єкти товарів із кешу TanStack Query не змінюються: після фільтрації в списку залишаються ті самі референції `product`. Зайві повторні рендери карток і були проблемою.
+
+### Як вимірювано
+
+- Тимчасова обгортка `<Profiler id="ProductGrid" onRender={...}>` навколо `.product-grid` у `CatalogPage` + лічильник викликів рендеру всередині `ProductCard`.
+- Dev-збірка React 19.3.1 зі `StrictMode` (тому в dev кожен рендер виконується двічі), Chromium, viewport 800 px, `npm run dev`.
+- Сценарій: відкрити `/catalog`, дочекатися 12 карток, обнулити лічильники, послідовно ввести `fender` (6 символів → 6 commit'ів), у полі пошуку каталогу залишається 4 картки Fender.
+- Інструментування після вимірювання прибрано; у коді залишився лише `React.memo`.
+
+| Показник                                             | До (`React.memo`)              | Після (`React.memo` на `ProductCard`) |
+| ---------------------------------------------------- | ------------------------------ | ------------------------------------- |
+| `actualDuration` commit'ів, мс                       | 5.5, 3.3, 4.2, 3.9, 5.2, 5.3   | 0.7, 0.7, 0.5, 0.6, 0.6, 0.5          |
+| Сумарний `actualDuration` за 6 commit'ів, мс         | 27.4                           | 3.6                                   |
+| Середній `actualDuration` на натискання, мс          | 4.57                           | 0.60                                  |
+| Виклики рендеру `ProductCard` за сценарій            | 48 (24 × 2 через `StrictMode`) | 0                                     |
+| Карток у DOM після фільтра                           | 4                              | 4                                     |
+| `baseDuration` останнього commit'а (теоретичний), мс | 5.3                            | 5.9                                   |
+
+### Що виправлено
+
+- `ProductCard` обгорнуто в `React.memo` (`src/components/ProductCard.tsx`): картка перемальовується лише тоді, коли змінився її проп `product`. Під час пошуку/фільтрації об'єкти з кешу зберігають референції, тому 4 картки, що залишилися в списку, не рендеряться повторно (лише 8 зайвих розмонтовуються).
+- Додатково `Header` читає кількість товарів у кошику примітивним селектором Zustand (`state.items.reduce(...)`) замість `useCartDetails`, тому шапка не залежить від запиту товарів і не перерендерюється разом із ним.
+
+`baseDuration` після фіксу лишається високим, бо це теоретична вартість повного рендеру піддерева без мемоізації; фактичний `actualDuration` впав у ~7.6 раза, а рендери карток — до нуля.
+
+## Тести (рівень A)
+
+Vitest 5 + React Testing Library + `@testing-library/jest-dom` + `@testing-library/user-event`, середовище jsdom. Конфігурація — у `vite.config.ts` (`test`), setup — `src/test/setup.ts`, хелпер рендеру з `QueryClientProvider` + `MemoryRouter` — `src/test/render.tsx`, фікстури — `src/test/fixtures.ts`. API підмінюється через `vi.mock('../api/products')` і `vi.mock('../api/orders')`.
+
+`npm test` — **5 файлів, 11 тестів, усі проходять**:
+
+| Файл                               | Що перевіряє                                                                                                                                                                    |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/pages/CatalogPage.test.tsx`   | стан завантаження → список із підміненого API; помилка з кнопкою повтору й повторний запит; порожній результат фільтра й скидання фільтрів                                      |
+| `src/pages/ProductPage.test.tsx`   | завантаження товару за `:id` із маршруту, передавання `AbortSignal` в API; 404 → `NotFoundPage`, якщо API повернув `null`                                                       |
+| `src/pages/CheckoutPage.test.tsx`  | валідація Zod з `aria-invalid`/`aria-describedby`; успішна мутація: payload, success-екран, очищення кошика, `invalidateQueries(['products'])`; помилка сервера не очищає кошик |
+| `src/components/CartFlow.test.tsx` | спільний стан Zustand: лічильник у `Header` і вміст `CartDrawer`; відкриття/закриття compound-панелі `Drawer`                                                                   |
+| `src/store/stores.test.ts`         | `cartStore` (додавання, сумування кількості, видалення, очищення) і `favoritesStore` (перемикання, очищення)                                                                    |
+
+## TypeScript (рівень A)
+
+- `tsconfig.json`: `strict: true`, `noUnusedLocals`, `noUnusedParameters`, `noFallthroughCasesInSwitch`, `verbatimModuleSyntax`, `jsx: react-jsx`, `moduleResolution: bundler`; у `include` — `src`, `server`, `api`, `vite.config.ts`.
+- Типи предметної області — `src/types/catalog.ts` (`Product`, `ProductSpec`, `ProductsResponse`), `src/types/order.ts` (`OrderPayload`, `OrderResponse`, `DeliveryMethod`), `src/types/showcase.ts`.
+- Типізовано пропси всіх компонентів, стан Zustand (`create<CartState>()(...)`), відповіді API (`apiRequest<T>`), вхід/вихід форми (`CheckoutFormInput` / `CheckoutFormOutput` через `z.input`/`z.output`), радіо та події, R3F-сцену (`THREE.Object3D`, `THREE.Mesh`, `THREE.Group`).
+- `any` у коді немає (лише `expect.any(AbortSignal)` у тесті). `npm run typecheck` і `npm run build` (`tsc --noEmit && vite build`) проходять без помилок.
+- ESLint налаштовано на `**/*.{ts,tsx}` через `typescript-eslint`, правила React Hooks і Fast Refresh збережені; `@typescript-eslint/no-explicit-any` входить у recommended-конфіг.
+
+## Доступність (рівень C)
+
+Перевірено **axe-core 4.10.2** (рушій axe DevTools) із тегами WCAG 2.1 A/AA (17.12.2026, локальний dev, після завершення анімації `PageTransition`):
+
+| Екран                                | Порушення |
+| ------------------------------------ | --------- |
+| `/` (вітальна)                       | 0         |
+| `/catalog` (у т.ч. відкритий Select) | 0         |
+| `/product/1`                         | 0         |
+| `/cart` (порожній)                   | 0         |
+| `/checkout` (порожній)               | 0         |
+| `/checkout` (з товаром у кошику)     | 0         |
+| `/favorites`                         | 0         |
+| `/about`                             | 0         |
+| `/nope` (404)                        | 0         |
+| відкритий кошик (`CartDrawer`)       | 0         |
+| відкрите мобільне меню               | 0         |
+
+Примітка: під час самої анімації входу сторінки (`opacity` у `PageTransition`) axe може тимчасово фіксувати `color-contrast`; після завершення анімації порушень немає. Перед захистом треба окремо прогнати розширення axe DevTools у Chrome на задеплоєному сайті й додати скріншот у README — це вимога курсу.
+
+Основний сценарій проходить клавіатурою: skip-link, Tab/Shift+Tab, Enter у формі, Esc у `<dialog>` (кошик, мобільне меню, 3D-огляд). Помилки форми мають `role="alert"`, `aria-invalid`, `aria-describedby`; після невдалої валідації фокус ставиться на перше поле з помилкою.
+
+## Оптимізація, layout і код
+
+- **Layout через React Router**: `HomeLayout` (без хедера й футера) і `SiteLayout` (Header, Footer, CartDrawer, MobileMenu, Toast) рендерять `<Outlet />`; `useScrollToTop()` викликається в кожному layout, `SiteLayout` при розмонтуванні закриває панелі. `App.tsx` містить лише провайдер transition і декларацію маршрутів; `QueryClientProvider` — у `main.tsx`.
+- **Компонентний підхід**: великі JSX-файли розділені на окремі компоненти: `HomePage` → `HomeHero`, `HomeBrandMarquee`, `HomeAbout`, `HomeFeatures`, `HomeCollections`, `HomeAtelier`, `HomeFinalCta`, `HomeFooter`; `CheckoutPage` → `CheckoutContactSection`, `CheckoutDeliverySection`, `CheckoutOrderSummary`, `CheckoutSteps`, `CheckoutSuccess`, `CheckoutField`; `ProductPage` → `ProductDetails`, `ProductGallery`, `ProductPurchase`, `ProductSpecs`, `RelatedProducts`. `Header` і `Footer` використовують спільний `BrandMark`, пошук винесено в `HeaderSearch`.
+- **Стан**: Zustand відповідає лише за клієнтський стан — `cartStore` (`{ id, qty }`), `favoritesStore` (`ids`) і `uiStore` (`isCartOpen`, `isMenuOpen`, `toast`, `closePanels`). Серверні дані живуть у TanStack Query, а не в Zustand. Форма чекауту живе в React Hook Form + `FormProvider`, тому секції читають `register`/`errors` через `useFormContext`.
+- **Code splitting**: усі сторінки, крім головної, завантажуються через `React.lazy` + `Suspense` (`PageLoader`). Важкі залежності форми винесені в окремий чанк `CheckoutPage`, 3D-сцена й модалка — в окремі lazy-чанки лише на головній.
+- **Кастомний компонент**: `src/components/Select.tsx` — доступний select-only combobox (ARIA, клавіатура ↑ ↓ Home End Enter Esc, закриття по кліку поза меню) для сортування каталогу.
+- **Скасування запитів**: `AbortSignal` із `queryFn` передається в `apiRequest` і далі у `fetch`; `useProduct` змінює `queryKey` при зміні `id`, тому попередній запит скасовується.
 
 ## Анімації та 3D
 
@@ -255,11 +360,10 @@ flowchart TD
 - Герой — справжня WebGL-сцена на React Three Fiber: три GLB-моделі, камера, світло, контактні тіні й OrbitControls.
 - Обрана модель стоїть у центрі, дві інші — з боків/позаду, з меншим масштабом і прозорістю. Стрілки та кнопки внизу перемикають модель; панель ліворуч оновлює бренд, категорію, назву, опис і параметри.
 - Клік по активній моделі або кнопка «Роздивитися в 3D» відкриває великий перегляд у нативному `<dialog>`: більший canvas, OrbitControls, опис, цитата й історія моделі. Закриття — кнопка, Esc або клік по фону.
-- Модель можна обертати мишею або пальцем; у hero OrbitControls обмежений, у модальному вікні — ширший огляд і масштабування колесом.
-- Освітлення — `RoomEnvironment` + spot/directional/point lights; без зовнішніх HDR-файлів. Фон — темна сцена з м’яким світловим колом і латунними кільцями, без різких прямокутних панелей.
+- Освітлення — `RoomEnvironment` + spot/directional/point lights; без зовнішніх HDR-файлів. Фон — темна сцена з м’яким світловим колом і латунними кільцями.
 - `Hero3DScene` і `ModelViewerModal` вантажаться окремими lazy-чанками лише на головній; GLB попередньо завантажуються, поки показується стан «Завантажуємо 3D».
 - Якщо WebGL недоступний, показується текстовий fallback, а опис моделі залишається доступним у панелі.
-- `prefers-reduced-motion` вимикає CSS-анімації hero, marquee та reveal; 3D-модель рухається лише з ініціативи користувача.
+- `prefers-reduced-motion` вимикає CSS-анімації hero, marquee, reveal і split-transition; 3D-модель рухається лише з ініціативи користувача.
 
 ## 3D-моделі
 
@@ -269,16 +373,7 @@ flowchart TD
 
 Моделі надав автор проєкту у форматі **GLB (glTF 2.0)**. Перед підключенням їх оптимізовано через `gltf-transform`: текстури 4K стиснуто до 1K WebP, зайві дані прибрано, геометрію не спрощували. Масштаб, центр і нижню точку кожної моделі нормалізує `prepareModel` через `THREE.Box3`, тому різні одиниці експорту не ламають сцену.
 
-Опис, назви, цитата й історія моделей — у `src/data/showcaseModels.js`. Джерело та ліцензію моделей потрібно зафіксувати в README перед публікацією; зараз вони позначені як надані автором проєкту.
-
-Щоб замінити модель: поклади `.glb` у `public/models/`, онови `model`, `rotationY`, `name`, `description`, `quote`, `history` і `specs` у `showcaseModels.js`. Масштаб, центр і нижню точку код нормалізує автоматично через `THREE.Box3`; вручну підганяти одиниці експорту не потрібно.
-
-Приклад оптимізації перед додаванням:
-
-```bash
-npx gltf-transform optimize input.glb public/models/output.glb \
-  --compress false --texture-compress webp --texture-size 1024 --simplify false
-```
+Опис, назви, цитата й історія моделей — у `src/data/showcaseModels.ts` (тип `ShowcaseModel`). Джерело та ліцензію моделей потрібно зафіксувати в README перед публікацією; зараз вони позначені як надані автором проєкту.
 
 ## Зображення, Open Icecat і Unsplash
 
@@ -299,7 +394,7 @@ npx gltf-transform optimize input.glb public/models/output.glb \
 
 Зображення завантажено через публічний image endpoint Icecat, оброблено локально (видалено білий фон, обрізано, зібрано на темному 4:5 полотні з м'якою тінню) і збережено як WebP у `public/images/products/`. Гарячих посилань на Icecat у застосунку немає.
 
-Gibson Les Paul Standard і Gibson ES-335 залишені з локальними 3D-рендерами Juice: в Open Icecat немає відповідних гітар Gibson (є лише аксесуари, чохли та сторонні товари). Це зафіксовано в полі `imageSource` у `src/data/products.js`.
+Gibson Les Paul Standard і Gibson ES-335 залишені з локальними 3D-рендерами Juice: в Open Icecat немає відповідних гітар Gibson. Це зафіксовано в полі `imageSource` у `src/data/products.ts`.
 
 Редакційні фото для секцій «Ательє» та «Про N!KO» взяті з **Unsplash** і збережені локально:
 
@@ -308,75 +403,58 @@ Gibson Les Paul Standard і Gibson ES-335 залишені з локальним
 | Гра на гітарі | `1525201548942-d8732f6617a0` | `images/editorial/atelier-hands.webp`  |
 | Студія        | `1511379938547-c1f69419868d` | `images/editorial/atelier-studio.webp` |
 
-Ключі Pexels/Unsplash API не додаються в клієнт: усі фото завантажені локально, тож бандл не містить секретів. Якщо потрібна динамічна галерея, API варто викликати через serverless-функцію Vercel із ключем у змінних середовища.
-
-Джерела: [icecat.biz](https://icecat.biz/), [unsplash.com](https://unsplash.com/). Торгові марки та зображення належать відповідним правовласникам; Icecat використано в межах [Open Icecat fair use](https://iceclog.com/open-icecat-fair-use-policy/), Unsplash — за [Unsplash License](https://unsplash.com/license).
-
-## Доступність
-
-Перевірено **axe-core 4.10.2** (рушій axe DevTools) із тегами WCAG 2.1 A/AA (16.12.2026):
-
-| Екран                                | Порушення |
-| ------------------------------------ | --------- |
-| `/` (вітальна)                       | 0         |
-| `/catalog` (у т.ч. відкритий Select) | 0         |
-| `/catalog` (стан помилки API)        | 0         |
-| `/product/:id`                       | 0         |
-| `/cart`                              | 0         |
-| `/checkout` (з товаром у кошику)     | 0         |
-| `/favorites`                         | 0         |
-| `/about`                             | 0         |
-| 404                                  | 0         |
-| відкритий кошик                      | 0         |
-| відкрите мобільне меню               | 0         |
-
-Lighthouse на `/` і `/catalog`: Accessibility 100, Best Practices 100, SEO 100.
-
-Перед захистом треба окремо прогнати розширення axe DevTools у Chrome і додати скріншот у README — це вимога курсу.
+Ключі Pexels/Unsplash API не додаються в клієнт: усі фото завантажені локально, тож бандл не містить секретів. Джерела: [icecat.biz](https://icecat.biz/), [unsplash.com](https://unsplash.com/). Торгові марки та зображення належать відповідним правовласникам; Icecat використано в межах [Open Icecat fair use](https://iceclog.com/open-icecat-fair-use-policy/), Unsplash — за [Unsplash License](https://unsplash.com/license).
 
 ## Відповідність рівням
 
 ### E — зроблено
 
-- Компоненти й пропси, списки зі стабільними `key`.
+- Компоненти й пропси, списки зі стабільними `key` (у т.ч. `ProductCard`, `FilterRail`, `CartLine`).
 - 12 товарів і 3D-карусель на головній: моделі, стрілки, опис і параметри.
 - Вітальна сторінка: банер, секції «Про магазин», «Фічі» з 3D-вітриною, колекції й ательє.
-- `useEffect` для `document.title` і скролу на нову сторінку.
+- `useEffect` для `document.title`, скролу на нову сторінку, `Reveal`, `Toast`, `Drawer`, 3D-сцени.
 - Керовані поля у формі оформлення.
-- ESLint і Prettier, `npm run lint` та `npm run format:check` проходять.
+- ESLint і Prettier, `npm run lint` та `npm run format:check` проходять без помилок і попереджень.
 - Mermaid-дерево компонентів.
 
-### D — зроблено (API через MSW)
+### D — зроблено
 
-- React Router, вкладені layout-маршрути, lazy-сторінки, маршрут `:id`, 404, `vercel.json` — є.
-- API-шар: справжні `fetch`-запити в `src/api/http.js`; ендпоінти `GET /api/products`, `GET /api/products/:id`, `POST /api/orders` описані в `src/mocks/handlers.js` і перехоплюються MSW (`public/mockServiceWorker.js`). Модулі `src/api/products.js` (`getProducts`, `getProductById`) та `src/api/orders.js` (`createOrder`).
-- Стани loading / error / retry для списку й деталей — `useProducts`, `useProduct`, `CatalogSkeleton`, `PageLoader`, `ErrorState`.
-- Скасування запитів через `AbortController` — у `useProducts`, `useProduct` і `fetch`-клієнті (`signal`).
-- Щоб працювати з реальним публічним REST API, достатньо задати `VITE_API_URL` — MSW вимкнеться, контракт ендпоінтів лишиться той самий.
+- React Router, вкладені layout-маршрути, lazy-сторінки, маршрут `/product/:id`, 404, `vercel.json` із rewrite, що не зачіпає `/api`.
+- Публічний REST API: `GET /api/products`, `GET /api/product?id=` (Vercel Functions + спільний обробник для Vite dev/preview), `POST https://dummyjson.com/carts/add` для запису.
+- Модулі API: `src/api/http.ts`, `src/api/products.ts`, `src/api/orders.ts`; `fetch` лише в `http.ts`.
+- Стани loading / error / retry / empty: `CatalogSkeleton`, `PageLoader`, `ErrorState`, `EmptyState`.
+- Скасування запитів: `AbortSignal` із `queryFn` → `apiRequest` → `fetch`; `useProduct` змінює ключ за id.
 
 ### C — зроблено
 
-- Спільний стан у Zustand (за §2 бібліотека стану замінює `useReducer`/Context).
-- Власні хуки `useCartDetails`, `useCatalogFilters`, `useDocumentTitle`, `useProducts`, `useProduct`.
-- Форма RHF + Zod із POST-запитом, `aria-invalid`, `aria-describedby`, серверною помилкою й success-екраном.
-- axe без порушень.
+- Спільний стан у Zustand (за §2 бібліотека стану замінює `useReducer`/Context): кошик, обране, UI.
+- Власні хуки: `useCartDetails`, `useCatalogFilters`, `useDocumentTitle`, `useProducts`, `useProduct`, `useScrollToTop`.
+- Форма React Hook Form + Zod із POST-запитом, `aria-invalid`, `aria-describedby`, фокусом на першій помилці, банером серверної помилки й success-екраном.
+- axe-core без порушень на всіх маршрутах і відкритих панелях.
 - Mermaid-діаграма потоку даних.
 
 ### B — зроблено
 
-- Zustand для кошика, обраного й UI-стану; серверні дані не дублюються в стор.
-- Compound Components + обґрунтування вище.
+- Zustand для кошика, обраного й UI-стану; серверні дані не дублюються в сторі.
+- Compound Components (`Drawer`) із контекстом і нативним `<dialog>` + обґрунтування в README.
 
-## Що залишилося
+### A — зроблено
 
-1. Прогнати axe DevTools у Chrome на задеплоєному сайті й додати скріншот у README.
-2. Додати скріншоти екранів у README.
-3. Підготувати дві презентації для рівнів C/B і підготуватися до усного захисту.
-4. За бажанням замінити MSW-мок на реальний публічний REST API: задати `VITE_API_URL` (див. `.env.example`), контракт `GET /products`, `GET /products/:id`, `POST /orders` уже готовий.
+- TanStack Query замість власного коду запитів: `useQuery` з ключами `['products']` і `['products', 'detail', id]`, `useMutation` для форми чекауту, `invalidateQueries({ queryKey: ['products'] })` після успіху; `AbortSignal` передається у `fetch`.
+- Мемоізація `ProductCard` через `React.memo`, проблема знайдена й виміряна React Profiler: 48 → 0 рендерів карток, `actualDuration` 27.4 → 3.6 мс (числа «до/після» — вище).
+- Тести Vitest 5 + React Testing Library: 5 файлів, 11 тестів; `npm test` проходить; форма й асинхронні запити перевіряються з підміненим API.
+- TypeScript зі `strict: true`, без `any`; типізовано пропси, стан, форму, відповіді API та 3D-сцену; `tsc --noEmit` без помилок, входить у `npm run build`.
+
+## Що залишилося зробити вручну
+
+1. Запушити зміни в GitHub і дочекатися деплою Vercel; перевірити на задеплоєному сайті `GET /api/products`, `GET /api/product?id=3` та повний сценарій замовлення (Vercel Functions мають відповідати на `/api/*`).
+2. Прогнати axe DevTools у Chrome на задеплоєному сайті й додати скріншот у README.
+3. Підготувати дві презентації за темами лекцій (для рівнів C/B) й узгодити їх із викладачем; підготуватися до усного захисту.
+4. На захисті бути готовим наживо змінити код без AI-агента (наприклад, додати фільтр або підняти стан).
 
 ## Використання AI
 
 - Дизайн-макет: Juice (генерація HTML/CSS-концепту).
-- Реалізація: OpenCode з моделлю DeepSeek — каркас Vite, компоненти, стилі, валідація, перевірки. Код перевірено збіркою, ESLint, Prettier, axe-core і ручними сценаріями.
+- Реалізація: OpenCode з моделлю DeepSeek — каркас Vite, компоненти, стилі, валідація, перевірки. Оновлення до рівня A (міграція на строгий TypeScript, TanStack Query, публічний REST API замість MSW, тести Vitest + RTL, вимірювання React Profiler, README) виконано в OpenCode з моделлю DeepSeek V4.1 Flash; усі зміни перевірено `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test`, `npm run build` і ручними сценаріями в браузері (каталог, товар, кошик, замовлення через DummyJSON, axe-core 4.10.2).
 - Зображення: Open Icecat для 10 товарів, локальні рендери Juice для Gibson, редакційні фото Unsplash; обробка та складання — Sharp поза застосунком.
 - 3D: моделі надані автором проєкту; оптимізація `gltf-transform`, сцена й освітлення — React Three Fiber + Drei.
