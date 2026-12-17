@@ -16,12 +16,13 @@
 
 Рівень A реалізовано в коді: строгий TypeScript, публічний REST API (`GET /api/products`, `GET /api/product?id=` як Vercel Functions + Vite middleware для dev/preview; `POST https://dummyjson.com/carts/add` для запису), TanStack Query (`useQuery`/`useMutation`/інвалідація), Zustand, Compound Components (`Drawer`), RHF + Zod, `React.memo` на `ProductCard` із вимірюванням Profiler, 11 тестів Vitest + RTL, axe-core 0 порушень.
 
+Vercel-деплой перевірено 17.12.2026: `GET https://store-sandy-nu-43.vercel.app/api/products` повертає 12 товарів, `/api/product?id=3` — товар, `/product/3` відкривається напряму, замовлення створює кошик у DummyJSON і показує success-екран. `vercel.json` містить `includeFiles` для `server`, `src/data`, `src/types`, щоб Vercel Functions могли знайти спільний обробник.
+
 **Ще не закрито вручну:**
 
-1. Push у GitHub і перевірка Vercel-деплою (Vercel Functions на `/api/*`, повний сценарій замовлення).
-2. Скріншот перевірки axe DevTools у README.
-3. Дві презентації за темами лекцій.
-4. Усний захист і зміна коду наживо.
+1. Скріншот перевірки axe DevTools у README.
+2. Дві презентації за темами лекцій.
+3. Усний захист і зміна коду наживо.
 
 Не заявляй рівень A захищеним, поки ці пункти не виконані.
 
@@ -244,7 +245,7 @@ npm run build
 - [x] A: мемоізація `ProductCard` із вимірюванням React Profiler «до/після» в README.
 - [x] A: тести Vitest + RTL (форма й асинхронні запити з підміненим API), `npm test` проходить.
 - [x] A: TypeScript `strict: true`, без `any`, `tsc --noEmit` без помилок.
-- [ ] Push і перевірка Vercel-деплою з Vercel Functions.
+- [x] Push і перевірка Vercel-деплою з Vercel Functions (`/api/products`, `/api/product?id=3`, замовлення).
 - [ ] Скріншот axe DevTools у README.
 - [ ] Дві презентації.
 - [ ] Усний захист і зміна коду наживо.
