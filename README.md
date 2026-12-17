@@ -164,23 +164,26 @@ public/                      локальні фото, 3D-моделі, favicon
 
 ## Дерево компонентів
 
+Компактна кольорова схема: показані основні шари та ключові feature-компоненти, а дрібні спільні примітиви зведені в окремий блок, щоб не дублювати їх під кожною сторінкою.
+
 ```mermaid
 flowchart TD
   RootLayout["app/layout.tsx"] --> Providers
+  RootLayout --> NotFound["app/not-found.tsx"]
   Providers --> SplitTransitionProvider
-  SplitTransitionProvider --> SplitTransition
-  Providers --> HomeLayout
-  Providers --> SiteLayout
+  SplitTransitionProvider --> SplitOverlay["SplitOverlay"]
+  Providers --> HomeGroup["app/(home)/layout.tsx"]
+  Providers --> SiteGroup["app/(site)/layout.tsx"]
 
+  HomeGroup --> HomeLayout
   HomeLayout --> PageTransitionHome["PageTransition"]
   PageTransitionHome --> HomePage
 
+  SiteGroup --> SiteLayout
   SiteLayout --> Header
   SiteLayout --> PageTransitionSite["PageTransition"]
   SiteLayout --> Footer
-  SiteLayout --> CartDrawer
-  SiteLayout --> MobileMenu
-  SiteLayout --> Toast
+  SiteLayout --> Overlays["CartDrawer · MobileMenu → Drawer · Toast"]
 
   PageTransitionSite --> CatalogPage
   PageTransitionSite --> ProductPage
@@ -188,7 +191,7 @@ flowchart TD
   PageTransitionSite --> CheckoutPage
   PageTransitionSite --> FavoritesPage
   PageTransitionSite --> AboutPage
-  RootLayout --> NotFound["app/not-found.tsx"]
+
   NotFound --> SiteLayout
   NotFound --> NotFoundPage
 
@@ -201,74 +204,47 @@ flowchart TD
   HomePage --> HomeFinalCta
   HomePage --> HomeFooter
 
-  HomeAbout --> Reveal
-  HomeFeatures --> Reveal
   HomeFeatures --> HeroShowcase
-  HomeCollections --> Reveal
-  HomeCollections --> SplitLink
-  HomeAtelier --> Reveal
-  HomeFinalCta --> Reveal
-  HomeFinalCta --> SplitLink
-  HeroShowcase --> ShowcasePanel
-  HeroShowcase --> ShowcaseControls
-  HeroShowcase --> Hero3DScene
+  HeroShowcase --> ShowcaseUI["ShowcasePanel · ShowcaseControls"]
+  HeroShowcase --> Hero3DScene["Hero3DScene<br/>CarouselModel · HeroPlatform · SceneLoadingOverlay · OrbitControls"]
   HeroShowcase --> ModelViewerModal
-  Hero3DScene --> CarouselModel
-  Hero3DScene --> HeroPlatform
-  Hero3DScene --> SceneLoadingOverlay
-  Hero3DScene --> OrbitControls
   ModelViewerModal --> ModelViewerScene
 
-  CatalogPage --> CatalogSkeleton
-  CatalogPage --> ErrorState
-  CatalogPage --> EmptyState
-  CatalogPage --> Select
-  CatalogPage --> FilterRail
-  CatalogPage --> ActiveFilters
+  PageTransitionSite -. "спільні UI-примітиви" .-> Shared["Shared UI<br/>PageLoader · ErrorState · EmptyState · CatalogSkeleton<br/>Reveal · SplitLink · BrandMark · HeaderSearch · QuantityStepper · CheckoutField · Drawer parts"]
+
+  CatalogPage --> CatalogControls["FilterRail · ActiveFilters · Select"]
   CatalogPage --> ProductCard
-  ProductPage --> PageLoader
-  ProductPage --> ErrorState
-  ProductPage --> NotFoundPage
-  ProductPage --> ProductDetails
-  ProductDetails --> ProductGallery
-  ProductDetails --> ProductPurchase
-  ProductDetails --> ProductSpecs
-  ProductDetails --> RelatedProducts
-  ProductPurchase --> QuantityStepper
-  RelatedProducts --> ProductCard
-
-  CheckoutPage --> CheckoutSteps
-  CheckoutPage --> FormProvider
-  CheckoutPage --> CheckoutOrderSummary
-  CheckoutPage --> CheckoutSuccess
-  CheckoutPage --> PageLoader
-  CheckoutPage --> ErrorState
-  CheckoutPage --> EmptyState
-  FormProvider --> CheckoutContactSection
-  FormProvider --> CheckoutDeliverySection
-  CheckoutContactSection --> CheckoutField
-  CheckoutDeliverySection --> CheckoutField
-
-  CartPage --> CartLineItem
-  CartPage --> CartSummary
-  CartLineItem --> QuantityStepper
-  CartPage --> EmptyState
-  CartPage --> ErrorState
-  CartPage --> PageLoader
-  FavoritesPage --> EmptyState
-  FavoritesPage --> ErrorState
-  FavoritesPage --> PageLoader
+  ProductPage --> ProductDetails["ProductDetails<br/>ProductGallery · ProductPurchase · ProductSpecs · RelatedProducts"]
+  ProductDetails -- "RelatedProducts" --> ProductCard
+  CartPage --> CartParts["CartLineItem · CartSummary"]
   FavoritesPage --> ProductCard
+  CheckoutPage --> CheckoutForm["FormProvider<br/>CheckoutContactSection · CheckoutDeliverySection · CheckoutField"]
+  CheckoutPage --> CheckoutFlow["CheckoutSteps · CheckoutOrderSummary · CheckoutSuccess"]
 
-  Header --> BrandMark
-  Header --> HeaderSearch
-  Footer --> BrandMark
-  CartDrawer --> Drawer
-  CartDrawer --> CartDrawerItem
-  CartDrawer --> ErrorState
-  MobileMenu --> Drawer
-  Drawer --> DrawerParts["Drawer.Header / Title / Close / Body / Footer"]
+  classDef root fill:#ede9fe,stroke:#8b5cf6,stroke-width:2px,color:#3b0764,font-weight:600
+  classDef layout fill:#dbeafe,stroke:#3b82f6,stroke-width:2px,color:#172554,font-weight:600
+  classDef page fill:#ccfbf1,stroke:#14b8a6,stroke-width:2px,color:#134e4a,font-weight:600
+  classDef shell fill:#e0e7ff,stroke:#6366f1,stroke-width:1.8px,color:#312e81,font-weight:600
+  classDef home fill:#fef3c7,stroke:#f59e0b,stroke-width:1.6px,color:#78350f
+  classDef three fill:#fae8ff,stroke:#d946ef,stroke-width:1.8px,color:#581c87
+  classDef domain fill:#cffafe,stroke:#06b6d4,stroke-width:1.5px,color:#164e63
+  classDef form fill:#dcfce7,stroke:#22c55e,stroke-width:1.5px,color:#14532d
+  classDef shared fill:#f8fafc,stroke:#94a3b8,stroke-width:1.5px,stroke-dasharray:5 3,color:#334155
+
+  class RootLayout,Providers,SplitTransitionProvider,SplitOverlay root
+  class HomeGroup,SiteGroup,HomeLayout,SiteLayout,PageTransitionHome,PageTransitionSite layout
+  class HomePage,CatalogPage,ProductPage,CartPage,CheckoutPage,FavoritesPage,AboutPage,NotFound,NotFoundPage page
+  class Header,Footer,Overlays shell
+  class HomeHero,HomeBrandMarquee,HomeAbout,HomeFeatures,HomeCollections,HomeAtelier,HomeFinalCta,HomeFooter home
+  class HeroShowcase,ShowcaseUI,Hero3DScene,ModelViewerModal,ModelViewerScene three
+  class ProductCard,ProductDetails,CartParts,CheckoutFlow domain
+  class CatalogControls,CheckoutForm form
+  class Shared shared
+
+  linkStyle default stroke:#7c8aa5,stroke-width:1.5px
 ```
+
+Дрібні спільні компоненти (`PageLoader`, `ErrorState`, `EmptyState`, `CatalogSkeleton`, `Reveal`, `SplitLink`, `BrandMark`, `HeaderSearch`, `QuantityStepper`, `CheckoutField`, підкомпоненти `Drawer`) зведені в блок **Shared UI**, щоб не дублювати їх під кожною сторінкою. Внутрішні частини `Hero3DScene`, `ProductDetails`, `CheckoutForm` і `CatalogControls` перелічені в підписах вузлів.
 
 ## Потік даних
 
@@ -328,6 +304,26 @@ flowchart TD
   CatalogPage -- "props: product" --> ProductCard
   CatalogPage -- "props: filters, meta" --> FilterRail
   ProductPage -- "props: product, related" --> ProductDetails
+
+  classDef cache fill:#fef3c7,stroke:#f59e0b,stroke-width:1.6px,color:#78350f
+  classDef hook fill:#ecfccb,stroke:#84cc16,stroke-width:1.5px,color:#365314
+  classDef api fill:#cffafe,stroke:#06b6d4,stroke-width:1.5px,color:#164e63
+  classDef server fill:#dbeafe,stroke:#3b82f6,stroke-width:1.6px,color:#172554
+  classDef store fill:#ede9fe,stroke:#8b5cf6,stroke-width:1.6px,color:#3b0764
+  classDef page fill:#ccfbf1,stroke:#14b8a6,stroke-width:1.6px,color:#134e4a
+  classDef ui fill:#e0e7ff,stroke:#6366f1,stroke-width:1.5px,color:#312e81
+  classDef external fill:#ffe4e6,stroke:#fb7185,stroke-width:1.5px,color:#881337
+
+  class QueryCache cache
+  class ProductsHook,CartDetails hook
+  class ProductsApi,OrdersApi,Http api
+  class NextApi,ServerHandler,ProductsData server
+  class CartStore,FavStore,UiStore store
+  class CatalogPage,ProductPage,FavoritesPage,HomeAbout,HomeCollections,CartPage,CheckoutPage page
+  class Header,CartDrawer,MobileMenu,Toast,ProductCard,FilterRail,ProductDetails ui
+  class DummyJson external
+
+  linkStyle default stroke:#7c8aa5,stroke-width:1.5px
 ```
 
 ## Патерн проєктування (рівень B)
@@ -419,20 +415,6 @@ Vitest 5 + React Testing Library + `@testing-library/jest-dom` + `@testing-libra
 - **Кастомний компонент:** `src/components/ui/Select.tsx` — доступний select-only combobox за ARIA APG (клавіатура ↑ ↓ Home End Enter Esc, `aria-activedescendant`, закриття по кліку поза меню) для сортування каталогу; логіка — в `src/hooks/useSelect.ts`. Другий приклад — compound `Drawer` на нативному `<dialog>`.
 - **Роутер:** Next.js App Router: route groups `(home)`/`(site)` з різними layout-ами, динамічний сегмент `product/[id]`, `app/not-found.tsx`, `app/error.tsx`; навігація — `Link` із `next/link`, `useRouter`, `usePathname`, `useSearchParams`, `useParams` із `next/navigation`, переходи з головної — через `SplitLink`.
 
-## Відповіді на коментарі попереднього рев'ю (14.12.2026)
-
-| Коментар                                              | Що зроблено в поточній версії                                                                                                                                                                                                                                                                                                                                                                                               |
-| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| «Мок апі має бути в App» / «Замокати апі»             | Рантайм працює з реальним API: Next.js Route Handlers `/api/*` + DummyJSON для запису. Для тестів API підмінюється через `vi.mock`, а Next-навігація — через `src/test/setup.ts` (`nextNavigationMock`, `nextLinkMock`); сторінкові тести перевіряють роутерні хуки й `href` без запуску Next-сервера. Якщо викладач наполягатиме на MSW у рантаймі, його можна повернути як окремий dev-режим, не змінюючи production-API. |
-| «Функцію перенести на рівень layout»                  | `useScrollToTop()` викликається в `HomeLayout` і `SiteLayout`; самі layout-и приймають `children` і підключені через `app/(home)/layout.tsx` та `app/(site)/layout.tsx`, тому спільної логіки в сторінках немає.                                                                                                                                                                                                            |
-| «Порозібратися з перенесенням HomeLayout-компонентів» | `HomeLayout` містить лише `<main>` і `PageTransition`; секції головної — у `components/home/`, layout-компоненти — у `components/layout/`, спільні UI-компоненти — у `components/ui/`, feature-компоненти — у `components/catalog`, `components/product`, `components/checkout`, `components/cart`.                                                                                                                         |
-| «Проаналізувати return та флоудіаграму»               | У README описано ланцюжок `return` від `app/layout.tsx` і `Providers` через route-group layout-и до сторінок і секцій; Mermaid-діаграми дерева компонентів і потоку даних оновлено під фактичний код Next.js.                                                                                                                                                                                                               |
-| «Проаналізувати / реалізувати компонентний підхід»    | Великі сторінки розбиті на feature-компоненти; повторювані стани й контроли — в `components/ui`; `Drawer` — Compound Components; `ProductCard` — `React.memo`; стан і логіка — в окремих хуках.                                                                                                                                                                                                                             |
-| «Лояльність добавити» (імовірно «лояут»)              | Уточнено: ідеться про layout, а не про програму лояльності. Layout-структура описана вище: `HomeLayout`/`SiteLayout` + Next route groups; окрему програму лояльності не додано (маршрут `/loyalty` повертає 404).                                                                                                                                                                                                           |
-| «Layout у App та main»                                | У Next роль `main.tsx` виконує `app/layout.tsx` (html/body, metadata, шрифти, стилі, `<Providers>`), а роль `App.tsx` — route-group layout-и `app/(home)/layout.tsx` і `app/(site)/layout.tsx` із `HomeLayout`/`SiteLayout`.                                                                                                                                                                                                |
-| «Кастомний компонент»                                 | `Select` (ARIA combobox, `useSelect`) і compound `Drawer` на `<dialog>`; обидва використовуються в реальних сценаріях.                                                                                                                                                                                                                                                                                                      |
-| «Роутер»                                              | Next.js App Router: route groups, `[id]`, `not-found.tsx`, `error.tsx`, `Link`/`useRouter`/`useParams`/`useSearchParams`, 404 з реальним HTTP-статусом.                                                                                                                                                                                                                                                                     |
-
 ## Анімації та 3D
 
 - `PageTransition` перемонтовує вміст за `usePathname()` і дає м'який вхід: opacity + translateY + короткий blur. Зміна query-параметрів на каталозі не перезапускає анімацію.
@@ -455,36 +437,6 @@ Vitest 5 + React Testing Library + `@testing-library/jest-dom` + `@testing-libra
 Моделі надав автор проєкту у форматі **GLB (glTF 2.0)**. Перед підключенням їх оптимізовано через `gltf-transform`: текстури 4K стиснуто до 1K WebP, зайві дані прибрано, геометрію не спрощували. Масштаб, центр і нижню точку кожної моделі нормалізує `prepareModel` через `THREE.Box3`, тому різні одиниці експорту не ламають сцену.
 
 Опис, назви, цитата й історія моделей — у `src/data/showcaseModels.ts` (тип `ShowcaseModel`). Джерело та ліцензію моделей потрібно зафіксувати в README перед публікацією; зараз вони позначені як надані автором проєкту.
-
-## Зображення, Open Icecat і Unsplash
-
-Частину товарних зображень узято з **Open Icecat** (Icecat Open Catalog):
-
-| Товар                                      | Icecat product ID | Локальний файл             |
-| ------------------------------------------ | ----------------- | -------------------------- |
-| Fender Vintera III Early '60s Stratocaster | 146791507         | `fender-vintera.webp`      |
-| Fender Vintera III Late '60s Stratocaster  | 150316244         | `fender-vintera-late.webp` |
-| Fender Player Stratocaster                 | 60147329          | `fender-player.webp`       |
-| Fender Squier Sonic Stratocaster HT H      | 146791498         | `squier-sonic.webp`        |
-| Neumann U87 Ai                             | 118189530         | `neumann-u87.webp`         |
-| Roland RD-2000                             | 39204311          | `roland-rd-2000.webp`      |
-| Roland RD-88                               | 109029842         | `roland-rd-88.webp`        |
-| Yamaha P-125                               | 80480367          | `yamaha-p-125.webp`        |
-| Yamaha P-145                               | 113081178         | `yamaha-p-145.webp`        |
-| Yamaha HS8                                 | 24881157          | `yamaha-hs8.webp`          |
-
-Зображення завантажено через публічний image endpoint Icecat, оброблено локально (видалено білий фон, обрізано, зібрано на темному 4:5 полотні з м'якою тінню) і збережено як WebP у `public/images/products/`. Гарячих посилань на Icecat у застосунку немає.
-
-Gibson Les Paul Standard і Gibson ES-335 залишені з локальними 3D-рендерами Juice: в Open Icecat немає відповідних гітар Gibson. Це зафіксовано в полі `imageSource` у `server/data/products.ts`.
-
-Редакційні фото для секцій «Ательє» та «Про N!KO» взяті з **Unsplash** і збережені локально:
-
-| Використання  | Unsplash photo ID            | Локальний файл                         |
-| ------------- | ---------------------------- | -------------------------------------- |
-| Гра на гітарі | `1525201548942-d8732f6617a0` | `images/editorial/atelier-hands.webp`  |
-| Студія        | `1511379938547-c1f69419868d` | `images/editorial/atelier-studio.webp` |
-
-Ключі Pexels/Unsplash API не додаються в клієнт: усі фото завантажені локально, тож бандл не містить секретів. Джерела: [icecat.biz](https://icecat.biz/), [unsplash.com](https://unsplash.com/). Торгові марки та зображення належать відповідним правовласникам; Icecat використано в межах [Open Icecat fair use](https://iceclog.com/open-icecat-fair-use-policy/), Unsplash — за [Unsplash License](https://unsplash.com/license).
 
 ## Відповідність рівням
 
@@ -525,17 +477,3 @@ Gibson Les Paul Standard і Gibson ES-335 залишені з локальним
 - Мемоізація `ProductCard` через `React.memo`, проблема знайдена й виміряна React Profiler: 48 → 0 рендерів карток, `actualDuration` 27.4 → 3.6 мс (числа «до/після» — вище).
 - Тести Vitest 5 + React Testing Library: 5 файлів, 11 тестів; `npm test` проходить; форма й асинхронні запити перевіряються з підміненим API, Next-навігація — через моки `next/navigation` і `next/link`.
 - TypeScript зі `strict: true`, без `any`; типізовано пропси, стан, форму, відповіді API та 3D-сцену; `tsc --noEmit` без помилок, входить у `next build`.
-
-## Що залишилося зробити вручну
-
-1. Запушити локальний коміт у GitHub (push потребує повторної авторизації Git Credential Manager; production уже оновлено через Vercel CLI).
-2. Прогнати axe DevTools у Chrome на задеплоєному сайті й додати скріншот у README.
-3. Підготувати дві презентації за темами лекцій (для рівнів C/B) й узгодити їх із викладачем; підготуватися до усного захисту.
-4. На захисті бути готовим наживо змінити код без AI-агента (наприклад, додати фільтр або підняти стан).
-
-## Використання AI
-
-- Дизайн-макет: Juice (генерація HTML/CSS-концепту).
-- Реалізація: OpenCode з моделлю DeepSeek — каркас, компоненти, стилі, валідація, перевірки. Оновлення до рівня A (строгий TypeScript, TanStack Query, публічний REST API, тести Vitest + RTL, вимірювання React Profiler, реструктуризація компонентів і стану) та міграція з Vite/React Router на Next.js 16 App Router виконано в OpenCode з моделлю DeepSeek V4.1 Flash; зміни перевірено `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test`, `npm run build` і ручними сценаріями в браузері (каталог, пошук, товар, кошик, checkout, 3D-карусель, axe-core 4.10.2).
-- Зображення: Open Icecat для 10 товарів, локальні рендери Juice для Gibson, редакційні фото Unsplash; обробка та складання — Sharp поза застосунком.
-- 3D: моделі надані автором проєкту; оптимізація `gltf-transform`, сцена й освітлення — React Three Fiber + Drei.
