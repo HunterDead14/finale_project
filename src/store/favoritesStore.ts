@@ -1,11 +1,15 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-interface FavoritesState {
+export interface FavoritesState {
   ids: number[];
   toggle: (id: number) => void;
   clear: () => void;
 }
+
+export const selectFavoriteIds = (state: FavoritesState): number[] => state.ids;
+
+export const selectFavoritesCount = (state: FavoritesState): number => state.ids.length;
 
 export const useFavoritesStore = create<FavoritesState>()(
   persist(

@@ -5,12 +5,12 @@ import { PageLoader } from '../components/ui/PageLoader';
 import { ProductCard } from '../components/catalog/ProductCard';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useProducts } from '../hooks/useProducts';
-import { useFavoritesStore } from '../store/favoritesStore';
+import { selectFavoriteIds, useFavoritesStore } from '../store/favoritesStore';
 import { formatModels } from '../utils/format';
 
 export default function FavoritesPage() {
   useDocumentTitle('Обране');
-  const ids = useFavoritesStore((state) => state.ids);
+  const ids = useFavoritesStore(selectFavoriteIds);
   const { status, data, error, retry } = useProducts();
 
   const favoriteProducts = (data?.items ?? []).filter((product) => ids.includes(product.id));

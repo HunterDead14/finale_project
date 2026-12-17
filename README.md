@@ -81,28 +81,32 @@ server/                      спільний обробник REST API для V
 src/
   api/                       http.ts (fetch + ApiError), products.ts, orders.ts
   components/
+    cart/                    CartLineItem, CartSummary, CartDrawerItem
     catalog/                 ActiveFilters, CatalogSkeleton, FilterRail, ProductCard
     checkout/                CheckoutContactSection, CheckoutDeliverySection, CheckoutField,
                              CheckoutOrderSummary, CheckoutSteps, CheckoutSuccess
-    home/                    Hero3DScene, HeroShowcase, Home* секції, ModelViewer*, StudioRig
+    home/                    Hero3DScene, HeroShowcase, CarouselModel, HeroPlatform,
+                             SceneLoadingOverlay, ShowcasePanel, ShowcaseControls, Home* секції,
+                             ModelViewer*, StudioRig
     layout/                  Header, HeaderSearch, Footer, CartDrawer, MobileMenu, CartFlow.test.tsx
     product/                 ProductDetails, ProductGallery, ProductPurchase, ProductSpecs, RelatedProducts
     ui/                      BrandMark, Drawer, EmptyState, ErrorState, PageLoader, PageTransition,
-                             QuantityStepper, Reveal, Select, SplitTransition, Toast
+                             QuantityStepper, Reveal, Select, SplitOverlay, SplitTransition, Toast
   context/                   SplitTransitionContext.ts
   data/showcaseModels.ts     три 3D-моделі hero (клієнтські дані)
-  hooks/                     useProducts, useProduct, useCartDetails, useCatalogFilters,
+  hooks/                     useProducts, useProduct, useCartDetails, useCatalogFilters, useCheckout,
+                             useHeroShowcase, useSelect, useSplitTransitionController,
                              useDocumentTitle, useScrollToTop
   layouts/                   HomeLayout, SiteLayout, PageOutlet
   pages/                     сторінки + тести сторінок
   query/queryClient.ts       createQueryClient, queryKeys
-  schemas/checkoutSchema.ts  Zod-схема та типи входу/виходу форми
-  store/                     cartStore, favoritesStore, uiStore, stores.test.ts
+  schemas/checkoutSchema.ts  Zod-схема, типи входу/виходу форми та CheckoutFieldName
+  store/                     cartStore, favoritesStore, uiStore + selectors, stores.test.ts
   styles/                    tokens.css, layout.css, catalog.css, drawer.css, pages.css,
                              home.css, split.css, states.css
   test/                      setup.ts, render.tsx, fixtures.ts
-  types/                     catalog.ts, order.ts, showcase.ts
-  utils/                     format.ts, motion.ts
+  types/                     catalog.ts, order.ts, select.ts, showcase.ts
+  utils/                     catalogFilters.ts, format.ts, motion.ts
   App.tsx, App.test.tsx      маршрути, layout-и, інтеграційний тест із підміненим API
   main.tsx                   точка входу: QueryClientProvider + BrowserRouter + StrictMode
   vite-env.d.ts
@@ -117,7 +121,8 @@ vercel.json                  includeFiles для functions + SPA rewrite, що �
 3. `HomeLayout` повертає лише `<div className="app"><main id="main-content"><PageOutlet fallbackLabel="Готуємо сцену…" /></main></div>` — без хедера й футера.
 4. `SiteLayout` повертає skip-link, `Header`, `<main>` із `PageOutlet`, `Footer`, `CartDrawer`, `MobileMenu`, `Toast`; `useScrollToTop()` викликається в обох layout-ах, а `closePanels` закриває панелі при виході з layout-у.
 5. `PageOutlet` (`src/layouts/PageOutlet.tsx`) — спільний вихід layout-маршруту: `<Suspense fallback={<PageLoader/>}><PageTransition><Outlet /></PageTransition></Suspense>`. Він прибирає дублювання між layout-ами й тримає lazy-завантаження сторінок на рівні layout-у.
-6. Кожна сторінка повертає семантичний контейнер (`div.page-shell` / `div.catalog-shell` / `div.checkout-page`) із заголовком `h1` та секціями-компонентами; великі сторінки розбиті на feature-компоненти (`components/home`, `components/product`, `components/checkout`, `components/catalog`), а повторювані UI-стани й контроли — на `components/ui`. `PageTransition` перемонтовує сторінку за `pathname`, тому переходи мають fade/translate, а зміна query-параметрів каталогу анімацію не перезапускає.
+6. Кожна сторінка повертає семантичний контейнер (`div.page-shell` / `div.catalog-shell` / `div.checkout-page`) із заголовком `h1` та секціями-компонентами; великі сторінки розбиті на feature-компоненти (`components/home`, `components/product`, `components/checkout`, `components/catalog`, `components/cart`), а повторювані UI-стани й контроли — на `components/ui`. `PageTransition` перемонтовує сторінку за `pathname`, тому переходи мають fade/translate, а зміна query-параметрів каталогу анімацію не перезапускає.
+7. **Стан відокремлено від рендеру:** `CheckoutPage` використовує `useCheckout` (RHF + Zod + `useMutation` + інвалідація), `HeroShowcase` — `useHeroShowcase`, `Select` — `useSelect`, `SplitTransitionProvider` — `useSplitTransitionController`. Zustand-селектори (`selectCartCount`, `selectCartItems`, `selectFavoriteIds`, `selectFavoritesCount`, `selectIsCartOpen`, `selectIsMenuOpen`, `selectToast`) живуть у store-файлах, тому компоненти не дублюють обчислення й не підписуються на зайві поля стану. Чиста фільтрація каталогу — в `src/utils/catalogFilters.ts`.
 
 ## Публічний REST API та робота з даними
 
@@ -141,7 +146,7 @@ vercel.json                  includeFiles для functions + SPA rewrite, що �
 - `src/query/queryClient.ts` — `QueryClient` (staleTime 60 с, retry 1, без refetch на фокус) і фабрика ключів: `['products']`, `['products', 'detail', id]`.
 - `src/hooks/useProducts.ts` і `src/hooks/useProduct.ts` — тонкі обгортки над `useQuery`. Вони передають `signal` із `queryFn` у `fetch`, тому під час швидкої навігації або зміни id попередні запити скасовуються, а застарілі дані не показуються. Публічний інтерфейс хуків (`status`, `data`/`product`, `error`, `retry`) збережено для компонентів.
 - `src/hooks/useCartDetails.ts` — власний хук, який поєднує клієнтський кошик Zustand (`{ id, qty }`) із серверними товарами з кешу `['products']` через `useMemo`; його читають `CartDrawer`, `CartPage`, `CheckoutPage` (а `Header` рахує кількість примітивним селектором).
-- `CheckoutPage` використовує `useMutation`: `mutationFn` викликає `createOrder` (`src/api/orders.ts`), `onSuccess` очищає кошик, показує success-екран і викликає `queryClient.invalidateQueries({ queryKey: ['products'] })` — активні запити каталогу/деталей перезапитуються, а закешовані деталі стають stale.
+- `useCheckout` (логіка `CheckoutPage`) використовує `useMutation`: `mutationFn` викликає `createOrder` (`src/api/orders.ts`), `onSuccess` очищає кошик, показує success-екран і викликає `queryClient.invalidateQueries({ queryKey: ['products'] })` — активні запити каталогу/деталей перезапитуються, а закешовані деталі стають stale.
 - `src/api/http.ts` — спільний типізований `fetch`-клієнт із `AbortSignal`, `ApiError` і необов'язковим `baseUrl`; `src/api/products.ts` і `src/api/orders.ts` — окремі модулі API, у компонентах `fetch` немає.
 
 ## Дерево компонентів
@@ -191,8 +196,13 @@ flowchart TD
   HomeAtelier --> Reveal
   HomeFinalCta --> Reveal
   HomeFinalCta --> SplitLink
+  HeroShowcase --> ShowcasePanel
+  HeroShowcase --> ShowcaseControls
   HeroShowcase --> Hero3DScene
   HeroShowcase --> ModelViewerModal
+  Hero3DScene --> CarouselModel
+  Hero3DScene --> HeroPlatform
+  Hero3DScene --> SceneLoadingOverlay
   Hero3DScene --> OrbitControls
   ModelViewerModal --> ModelViewerScene
 
@@ -226,6 +236,9 @@ flowchart TD
   CheckoutContactSection --> CheckoutField
   CheckoutDeliverySection --> CheckoutField
 
+  CartPage --> CartLineItem
+  CartPage --> CartSummary
+  CartLineItem --> QuantityStepper
   CartPage --> EmptyState
   CartPage --> ErrorState
   CartPage --> PageLoader
@@ -238,6 +251,7 @@ flowchart TD
   Header --> HeaderSearch
   Footer --> BrandMark
   CartDrawer --> Drawer
+  CartDrawer --> CartDrawerItem
   CartDrawer --> ErrorState
   MobileMenu --> Drawer
   Drawer --> DrawerParts["Drawer.Header / Title / Close / Body / Footer"]

@@ -1,17 +1,17 @@
 import { Heart, Menu } from 'lucide-react';
 import { Link, NavLink } from 'react-router-dom';
-import { useCartStore } from '../../store/cartStore';
-import { useFavoritesStore } from '../../store/favoritesStore';
-import { useUiStore } from '../../store/uiStore';
+import { selectCartCount, useCartStore } from '../../store/cartStore';
+import { selectFavoritesCount, useFavoritesStore } from '../../store/favoritesStore';
+import { selectIsCartOpen, selectIsMenuOpen, useUiStore } from '../../store/uiStore';
 import { formatItems } from '../../utils/format';
 import { BrandMark } from '../ui/BrandMark';
 import { HeaderSearch } from './HeaderSearch';
 
 export function Header() {
-  const totalQty = useCartStore((state) => state.items.reduce((sum, item) => sum + item.qty, 0));
-  const favoritesCount = useFavoritesStore((state) => state.ids.length);
-  const isCartOpen = useUiStore((state) => state.isCartOpen);
-  const isMenuOpen = useUiStore((state) => state.isMenuOpen);
+  const totalQty = useCartStore(selectCartCount);
+  const favoritesCount = useFavoritesStore(selectFavoritesCount);
+  const isCartOpen = useUiStore(selectIsCartOpen);
+  const isMenuOpen = useUiStore(selectIsMenuOpen);
   const openCart = useUiStore((state) => state.openCart);
   const openMenu = useUiStore((state) => state.openMenu);
 

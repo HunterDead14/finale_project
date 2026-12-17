@@ -1,8 +1,7 @@
 import { useFormContext } from 'react-hook-form';
-import type { CheckoutFormInput } from '../../schemas/checkoutSchema';
+import type { CheckoutFieldName, CheckoutFormInput } from '../../schemas/checkoutSchema';
 
-export type CheckoutFieldName =
-  'name' | 'email' | 'phone' | 'city' | 'warehouse' | 'address' | 'comment';
+export type { CheckoutFieldName };
 
 interface CheckoutFieldProps {
   name: CheckoutFieldName;

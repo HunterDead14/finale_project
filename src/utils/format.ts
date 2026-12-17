@@ -30,3 +30,7 @@ export function formatModels(count: number): string {
 export function formatItems(count: number): string {
   return `${count} ${itemForms[itemPlural.select(count)]}`;
 }
+
+export function padNumber(value: number): string {
+  return String(value).padStart(2, '0');
+}

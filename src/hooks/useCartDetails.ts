@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useCartStore, type CartItem } from '../store/cartStore';
+import { selectCartItems, useCartStore, type CartItem } from '../store/cartStore';
 import type { Product } from '../types/catalog';
 import { useProducts, type RequestStatus } from './useProducts';
 
@@ -22,7 +22,7 @@ export interface CartDetails {
  * із кешу TanStack Query. Похідні позиції та суми обчислюються в useMemo.
  */
 export function useCartDetails(): CartDetails {
-  const items = useCartStore((state) => state.items);
+  const items = useCartStore(selectCartItems);
   const { status, data, error, retry } = useProducts();
 
   const details = useMemo(() => {

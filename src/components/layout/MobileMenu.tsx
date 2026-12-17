@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom';
 import { Drawer } from '../ui/Drawer';
-import { useUiStore } from '../../store/uiStore';
+import { selectIsMenuOpen, useUiStore } from '../../store/uiStore';
 
 export function MobileMenu() {
-  const isOpen = useUiStore((state) => state.isMenuOpen);
+  const isOpen = useUiStore(selectIsMenuOpen);
   const closeMenu = useUiStore((state) => state.closeMenu);
 
   return (

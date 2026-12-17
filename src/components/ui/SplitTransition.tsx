@@ -1,112 +1,17 @@
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ComponentProps,
-  type MouseEvent,
-  type ReactNode,
-} from 'react';
+import type { ComponentProps, MouseEvent, ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import {
-  SplitTransitionContext,
-  useSplitTransition,
-  type SplitTransitionContextValue,
-} from '../../context/SplitTransitionContext';
+import { SplitTransitionContext, useSplitTransition } from '../../context/SplitTransitionContext';
+import { useSplitTransitionController } from '../../hooks/useSplitTransitionController';
 import { prefersReducedMotion } from '../../utils/motion';
-
-const COVER_MS = 330;
-const REVEAL_MS = 700;
-
-type SplitPhase = 'idle' | 'cover' | 'reveal';
-
-function SplitStage() {
-  return (
-    <div className="split-stage">
-      <span className="split-orb" aria-hidden="true" />
-      <span className="split-logo-word">
-        N<span>!</span>KO
-      </span>
-      <span className="split-logo-sub">STORE</span>
-    </div>
-  );
-}
+import { SplitOverlay } from './SplitOverlay';
 
 export function SplitTransitionProvider({ children }: { children: ReactNode }) {
-  const [phase, setPhase] = useState<SplitPhase>('idle');
-  const phaseRef = useRef<SplitPhase>('idle');
-  const actionRef = useRef<(() => void) | null>(null);
-  const timeoutsRef = useRef<number[]>([]);
-  const rafsRef = useRef<number[]>([]);
-
-  const clearScheduled = useCallback(() => {
-    timeoutsRef.current.forEach((id) => window.clearTimeout(id));
-    rafsRef.current.forEach((id) => window.cancelAnimationFrame(id));
-    timeoutsRef.current = [];
-    rafsRef.current = [];
-  }, []);
-
-  useEffect(() => clearScheduled, [clearScheduled]);
-
-  const runSplitTransition = useCallback((action: () => void) => {
-    if (phaseRef.current !== 'idle') return;
-    if (prefersReducedMotion()) {
-      action();
-      return;
-    }
-
-    actionRef.current = action;
-    phaseRef.current = 'cover';
-    setPhase('cover');
-
-    const coverTimer = window.setTimeout(() => {
-      const run = actionRef.current;
-      actionRef.current = null;
-      if (run) run();
-
-      const rafFirst = window.requestAnimationFrame(() => {
-        const rafSecond = window.requestAnimationFrame(() => {
-          phaseRef.current = 'reveal';
-          setPhase('reveal');
-
-          const revealTimer = window.setTimeout(() => {
-            phaseRef.current = 'idle';
-            setPhase('idle');
-            timeoutsRef.current = [];
-            rafsRef.current = [];
-          }, REVEAL_MS);
-
-          timeoutsRef.current.push(revealTimer);
-        });
-
-        rafsRef.current.push(rafSecond);
-      });
-
-      rafsRef.current.push(rafFirst);
-    }, COVER_MS);
-
-    timeoutsRef.current.push(coverTimer);
-  }, []);
-
-  const value = useMemo<SplitTransitionContextValue>(
-    () => ({ runSplitTransition }),
-    [runSplitTransition],
-  );
-  const overlayState = phase === 'idle' ? '' : ` is-${phase}`;
+  const { phase, value } = useSplitTransitionController();
 
   return (
     <SplitTransitionContext.Provider value={value}>
       {children}
-      <div className={`split-overlay${overlayState}`} aria-hidden="true">
-        <div className="split-panel split-panel--left">
-          <SplitStage />
-        </div>
-        <div className="split-panel split-panel--right">
-          <SplitStage />
-        </div>
-        <span className="split-seam" />
-      </div>
+      <SplitOverlay phase={phase} />
     </SplitTransitionContext.Provider>
   );
 }

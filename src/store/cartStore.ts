@@ -6,13 +6,18 @@ export interface CartItem {
   qty: number;
 }
 
-interface CartState {
+export interface CartState {
   items: CartItem[];
   addItem: (id: number, qty?: number) => void;
   removeItem: (id: number) => void;
   setQty: (id: number, qty: number) => void;
   clear: () => void;
 }
+
+export const selectCartItems = (state: CartState): CartItem[] => state.items;
+
+export const selectCartCount = (state: CartState): number =>
+  state.items.reduce((sum, item) => sum + item.qty, 0);
 
 export const useCartStore = create<CartState>()(
   persist(

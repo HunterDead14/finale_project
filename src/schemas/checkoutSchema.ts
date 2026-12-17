@@ -40,3 +40,6 @@ export const checkoutSchema = z
 
 export type CheckoutFormInput = z.input<typeof checkoutSchema>;
 export type CheckoutFormOutput = z.output<typeof checkoutSchema>;
+
+export type CheckoutFieldName =
+  'name' | 'email' | 'phone' | 'city' | 'warehouse' | 'address' | 'comment';

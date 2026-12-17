@@ -1,14 +1,14 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { Drawer } from '../ui/Drawer';
-import { ErrorState } from '../ui/ErrorState';
-import { QuantityStepper } from '../ui/QuantityStepper';
+import { CartDrawerItem } from '../cart/CartDrawerItem';
 import { useCartDetails } from '../../hooks/useCartDetails';
 import { useCartStore } from '../../store/cartStore';
-import { useUiStore } from '../../store/uiStore';
+import { selectIsCartOpen, useUiStore } from '../../store/uiStore';
 import { formatPrice } from '../../utils/format';
+import { Drawer } from '../ui/Drawer';
+import { ErrorState } from '../ui/ErrorState';
 
 export function CartDrawer() {
-  const isOpen = useUiStore((state) => state.isCartOpen);
+  const isOpen = useUiStore(selectIsCartOpen);
   const closeCart = useUiStore((state) => state.closeCart);
   const setQty = useCartStore((state) => state.setQty);
   const { lines, subtotal, isLoading, error, retry } = useCartDetails();
@@ -56,33 +56,14 @@ export function CartDrawer() {
 
         {lines.length > 0 && (
           <ul className="cart-list">
-            {lines.map(({ product, qty }) => (
-              <li className="cart-item" key={product.id}>
-                <div className="cart-thumb">
-                  <img src={product.image} alt="" loading="lazy" decoding="async" />
-                </div>
-                <div className="cart-item-info">
-                  <div>
-                    <div className="cart-item-brand">{product.brand}</div>
-                    <Link
-                      to={`/product/${product.id}`}
-                      className="cart-item-name"
-                      onClick={closeCart}
-                    >
-                      {product.name}
-                    </Link>
-                  </div>
-                  <div className="cart-item-bottom">
-                    <QuantityStepper
-                      qty={qty}
-                      onDecrement={() => setQty(product.id, qty - 1)}
-                      onIncrement={() => setQty(product.id, qty + 1)}
-                      label={`Кількість: ${product.name}`}
-                    />
-                    <span className="cart-item-price">{formatPrice(product.price * qty)}</span>
-                  </div>
-                </div>
-              </li>
+            {lines.map((line) => (
+              <CartDrawerItem
+                key={line.product.id}
+                line={line}
+                onDecrement={() => setQty(line.product.id, line.qty - 1)}
+                onIncrement={() => setQty(line.product.id, line.qty + 1)}
+                onClose={closeCart}
+              />
             ))}
           </ul>
         )}

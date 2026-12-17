@@ -1,10 +1,8 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
+import { useSelect } from '../../hooks/useSelect';
+import type { SelectOption } from '../../types/select';
 
-export interface SelectOption {
-  value: string;
-  label: string;
-}
+export type { SelectOption };
 
 interface SelectProps {
   id?: string;
@@ -29,105 +27,22 @@ export function Select({
   onChange,
   className = '',
 }: SelectProps) {
-  const generatedId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
-  const selectId = id ?? `select-${generatedId}`;
-  const labelId = `${selectId}-label`;
-  const listboxId = `${selectId}-listbox`;
-
-  const selectedIndex = Math.max(
-    0,
-    options.findIndex((option) => option.value === value),
-  );
-  const selectedOption = options[selectedIndex] ?? options[0];
-  const hasOptions = options.length > 0;
-  const lastIndex = options.length - 1;
-
-  const [isOpen, setIsOpen] = useState(false);
-  const [activeIndex, setActiveIndex] = useState(selectedIndex);
-  const rootRef = useRef<HTMLDivElement | null>(null);
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
-
-  const optionId = (index: number) => `${selectId}-option-${index}`;
-
-  useEffect(() => {
-    if (!isOpen) return undefined;
-
-    const handlePointerDown = (event: PointerEvent) => {
-      if (rootRef.current && !rootRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
-    };
-
-    document.addEventListener('pointerdown', handlePointerDown);
-    return () => document.removeEventListener('pointerdown', handlePointerDown);
-  }, [isOpen]);
-
-  const openMenu = () => {
-    if (!hasOptions) return;
-    setActiveIndex(selectedIndex);
-    setIsOpen(true);
-  };
-
-  const closeMenu = () => {
-    setIsOpen(false);
-  };
-
-  const selectOption = (option: SelectOption | undefined) => {
-    if (!option) return;
-    onChange(option.value);
-    setIsOpen(false);
-    triggerRef.current?.focus();
-  };
-
-  const handleTriggerClick = () => {
-    if (isOpen) closeMenu();
-    else openMenu();
-  };
-
-  const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
-    const { key } = event;
-
-    if (!isOpen) {
-      if (key === 'ArrowDown' || key === 'ArrowUp') {
-        event.preventDefault();
-        openMenu();
-      }
-      return;
-    }
-
-    switch (key) {
-      case 'ArrowDown':
-        event.preventDefault();
-        setActiveIndex((index) => (index >= lastIndex ? 0 : index + 1));
-        break;
-      case 'ArrowUp':
-        event.preventDefault();
-        setActiveIndex((index) => (index <= 0 ? lastIndex : index - 1));
-        break;
-      case 'Home':
-        event.preventDefault();
-        setActiveIndex(0);
-        break;
-      case 'End':
-        event.preventDefault();
-        setActiveIndex(lastIndex);
-        break;
-      case 'Enter':
-      case ' ':
-        event.preventDefault();
-        selectOption(options[activeIndex]);
-        break;
-      case 'Escape':
-        event.preventDefault();
-        closeMenu();
-        break;
-      case 'Tab':
-        closeMenu();
-        break;
-      default:
-        break;
-    }
-  };
+  const {
+    selectId,
+    labelId,
+    listboxId,
+    isOpen,
+    activeIndex,
+    selectedOption,
+    hasOptions,
+    rootRef,
+    triggerRef,
+    optionId,
+    setActiveIndex,
+    selectOption,
+    handleTriggerClick,
+    handleKeyDown,
+  } = useSelect({ id, value, options, onChange });
 
   return (
     <div

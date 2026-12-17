@@ -49,17 +49,18 @@ npm run preview      # перегляд збірки (разом із /api)
 - `src/App.tsx` — `SplitTransitionProvider` і маршрути (`HomeLayout`, `SiteLayout`, lazy-сторінки, 404); `src/App.test.tsx` — інтеграційний тест із підміненим API.
 - `src/pages/` — `HomePage`, `CatalogPage`, `ProductPage`, `CartPage`, `CheckoutPage`, `FavoritesPage`, `AboutPage`, `NotFoundPage` + тести сторінок.
 - `src/layouts/` — `HomeLayout`, `SiteLayout`, `PageOutlet` (спільний `Suspense` + `PageTransition` + `Outlet`).
+- `src/components/cart/` — `CartLineItem`, `CartSummary`, `CartDrawerItem` (презентаційні частини кошика).
 - `src/components/catalog/` — `ActiveFilters`, `CatalogSkeleton`, `FilterRail`, `ProductCard` (memo).
 - `src/components/checkout/` — `CheckoutContactSection`, `CheckoutDeliverySection`, `CheckoutField`, `CheckoutOrderSummary`, `CheckoutSteps`, `CheckoutSuccess`.
-- `src/components/home/` — hero-секції, `HeroShowcase`, `Hero3DScene`, `ModelViewerModal`, `ModelViewerScene`, `modelUtils`, `StudioRig`.
+- `src/components/home/` — hero-секції, `HeroShowcase`, `Hero3DScene`, `CarouselModel`, `HeroPlatform`, `SceneLoadingOverlay`, `ShowcasePanel`, `ShowcaseControls`, `ModelViewerModal`, `ModelViewerScene`, `modelUtils`, `StudioRig`.
 - `src/components/layout/` — `Header`, `HeaderSearch`, `Footer`, `CartDrawer`, `MobileMenu`, `CartFlow.test.tsx`.
 - `src/components/product/` — `ProductDetails`, `ProductGallery`, `ProductPurchase`, `ProductSpecs`, `RelatedProducts`.
-- `src/components/ui/` — `BrandMark`, `Drawer`, `EmptyState`, `ErrorState`, `PageLoader`, `PageTransition`, `QuantityStepper`, `Reveal`, `Select`, `SplitTransition`, `Toast`.
-- `src/store/` — `cartStore`, `favoritesStore`, `uiStore` (Zustand + `persist` де потрібно), `stores.test.ts`.
-- `src/hooks/` — `useProducts`, `useProduct` (обгортки `useQuery`), `useCartDetails`, `useCatalogFilters`, `useDocumentTitle`, `useScrollToTop`.
+- `src/components/ui/` — `BrandMark`, `Drawer`, `EmptyState`, `ErrorState`, `PageLoader`, `PageTransition`, `QuantityStepper`, `Reveal`, `Select`, `SplitOverlay`, `SplitTransition`, `Toast`.
+- `src/store/` — `cartStore`, `favoritesStore`, `uiStore` (Zustand + `persist`, експортовані селектори `selectCartCount`, `selectCartItems`, `selectFavoriteIds`, `selectFavoritesCount`, `selectIsCartOpen`, `selectIsMenuOpen`, `selectToast`), `stores.test.ts`.
+- `src/hooks/` — `useProducts`, `useProduct` (обгортки `useQuery`), `useCartDetails`, `useCatalogFilters` (+ чиста логіка в `utils/catalogFilters.ts`), `useCheckout` (RHF + mutation + інвалідація), `useHeroShowcase`, `useSelect`, `useSplitTransitionController`, `useDocumentTitle`, `useScrollToTop`.
 - `src/api/` — `http.ts` (типізований `fetch` + `ApiError`), `products.ts`, `orders.ts` (DummyJSON).
 - `src/query/queryClient.ts` — `createQueryClient`, `queryKeys`.
-- `src/types/` — `catalog.ts`, `order.ts`, `showcase.ts`.
+- `src/types/` — `catalog.ts`, `order.ts`, `select.ts`, `showcase.ts`.
 - `src/schemas/checkoutSchema.ts` — Zod-схема та типи входу/виходу.
 - `src/data/showcaseModels.ts` — 3D-моделі hero; `server/data/products.ts` — дані каталогу для серверного обробника.
 - `src/test/` — `setup.ts`, `render.tsx`, `fixtures.ts`.
