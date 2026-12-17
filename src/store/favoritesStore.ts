@@ -23,6 +23,6 @@ export const useFavoritesStore = create<FavoritesState>()(
         })),
       clear: () => set({ ids: [] }),
     }),
-    { name: 'niko-favorites' },
+    { name: 'niko-favorites', skipHydration: true },
   ),
 );

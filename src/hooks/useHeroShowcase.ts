@@ -30,12 +30,8 @@ export interface UseHeroShowcaseResult {
 export function useHeroShowcase(ready: boolean): UseHeroShowcaseResult {
   const [activeIndex, setActiveIndex] = useState(0);
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
-  const [sceneMounted, setSceneMounted] = useState(
-    () => typeof IntersectionObserver === 'undefined',
-  );
-  const [sceneInRange, setSceneInRange] = useState(
-    () => typeof IntersectionObserver === 'undefined',
-  );
+  const [sceneMounted, setSceneMounted] = useState(false);
+  const [sceneInRange, setSceneInRange] = useState(false);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const total = showcaseModels.length;
 
@@ -68,7 +64,15 @@ export function useHeroShowcase(ready: boolean): UseHeroShowcaseResult {
 
   useEffect(() => {
     const stage = stageRef.current;
-    if (!stage || typeof IntersectionObserver === 'undefined') return undefined;
+    if (!stage) return undefined;
+
+    if (typeof IntersectionObserver === 'undefined') {
+      const timer = window.setTimeout(() => {
+        setSceneMounted(true);
+        setSceneInRange(true);
+      }, 0);
+      return () => window.clearTimeout(timer);
+    }
 
     const observer = new IntersectionObserver(
       ([entry]) => {

@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { Route, Routes } from 'react-router-dom';
 import { screen } from '@testing-library/react';
 import { getProductById, getProducts } from '../api/products';
 import { productFixtures, productsResponseFixture } from '../test/fixtures';
+import { resetNextNavigation } from '../test/nextNavigationMock';
 import { renderWithProviders } from '../test/render';
 import ProductPage from './ProductPage';
 
@@ -14,15 +14,6 @@ vi.mock('../api/products', () => ({
 const mockedGetProductById = vi.mocked(getProductById);
 const mockedGetProducts = vi.mocked(getProducts);
 
-function renderProductRoute(route: string) {
-  return renderWithProviders(
-    <Routes>
-      <Route path="/product/:id" element={<ProductPage />} />
-    </Routes>,
-    { route },
-  );
-}
-
 describe('ProductPage — сторінка деталей за параметром маршруту', () => {
   beforeEach(() => {
     mockedGetProductById.mockReset();
@@ -30,10 +21,11 @@ describe('ProductPage — сторінка деталей за параметр�
     mockedGetProducts.mockResolvedValue(productsResponseFixture);
   });
 
-  it('завантажує товар за id із URL і передає signal скасування в API', async () => {
+  it('завантажує товар за id із параметра маршруту і передає signal скасування в API', async () => {
     mockedGetProductById.mockResolvedValue(productFixtures[0] ?? null);
+    resetNextNavigation('/product/1', '', { id: '1' });
 
-    renderProductRoute('/product/1');
+    renderWithProviders(<ProductPage />);
 
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Fender Vintera' }),
@@ -47,8 +39,9 @@ describe('ProductPage — сторінка деталей за параметр�
 
   it('показує 404, якщо API повернув null для невідомого id', async () => {
     mockedGetProductById.mockResolvedValue(null);
+    resetNextNavigation('/product/999', '', { id: '999' });
 
-    renderProductRoute('/product/999');
+    renderWithProviders(<ProductPage />);
 
     expect(await screen.findByText('Ця сторінка зійшла зі сцени.')).toBeInTheDocument();
   });

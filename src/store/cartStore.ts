@@ -45,6 +45,6 @@ export const useCartStore = create<CartState>()(
         })),
       clear: () => set({ items: [] }),
     }),
-    { name: 'niko-cart' },
+    { name: 'niko-cart', skipHydration: true },
   ),
 );

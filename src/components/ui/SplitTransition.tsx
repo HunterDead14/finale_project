@@ -1,5 +1,6 @@
 import type { ComponentProps, MouseEvent, ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { SplitTransitionContext, useSplitTransition } from '../../context/SplitTransitionContext';
 import { useSplitTransitionController } from '../../hooks/useSplitTransitionController';
 import { prefersReducedMotion } from '../../utils/motion';
@@ -16,10 +17,12 @@ export function SplitTransitionProvider({ children }: { children: ReactNode }) {
   );
 }
 
-type SplitLinkProps = ComponentProps<typeof Link>;
+type SplitLinkProps = Omit<ComponentProps<typeof Link>, 'href'> & {
+  href: string;
+};
 
-export function SplitLink({ to, onClick, children, ...rest }: SplitLinkProps) {
-  const navigate = useNavigate();
+export function SplitLink({ href, onClick, children, ...rest }: SplitLinkProps) {
+  const router = useRouter();
   const { runSplitTransition } = useSplitTransition();
 
   const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -32,11 +35,11 @@ export function SplitLink({ to, onClick, children, ...rest }: SplitLinkProps) {
     if (prefersReducedMotion()) return;
 
     event.preventDefault();
-    runSplitTransition(() => navigate(to));
+    runSplitTransition(() => router.push(href));
   };
 
   return (
-    <Link to={to} onClick={handleClick} {...rest}>
+    <Link href={href} onClick={handleClick} {...rest}>
       {children}
     </Link>
   );

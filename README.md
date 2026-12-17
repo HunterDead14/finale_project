@@ -5,7 +5,7 @@
 - **Деплой (Vercel):** https://store-sandy-nu-43.vercel.app/
 - **Репозиторій:** https://github.com/HunterDead14/finale_project
 
-**Заявлений рівень: A (91–100 балів).** Рівні накопичувальні: виконано вимоги E → D → C → B → A. На рівні A застосунок переведено на строгий TypeScript, TanStack Query, публічний REST API, мемоізацію з вимірюванням у React Profiler і тести Vitest + React Testing Library.
+**Заявлений рівень: A (91–100 балів).** Рівні накопичувальні: виконано вимоги E → D → C → B → A. Застосунок побудований на **Next.js 16 (App Router)** зі строгим TypeScript, TanStack Query, публічним REST API, мемоізацією з вимірюванням у React Profiler і тестами Vitest + React Testing Library.
 
 ## Що вміє застосунок
 
@@ -22,10 +22,10 @@
 
 ## Стек
 
-- Vite 8, React 19, React Router 7
+- **Next.js 16.5 (App Router, Turbopack)** + React 19
 - **TypeScript 6** (`strict: true`, `noUnusedLocals`, `noUnusedParameters`, `verbatimModuleSyntax`, без `any`)
 - **TanStack Query 5** — серверні дані, кеш, мутація замовлення, інвалідація
-- Zustand 5 — клієнтський стан (кошик, обране, UI)
+- Zustand 5 — клієнтський стан (кошик, обране, UI) + `persist`
 - React Hook Form 7 + Zod 4 + `@hookform/resolvers`
 - Three.js 0.187 + React Three Fiber 9 + Drei 10
 - CSS із дизайн-токенами, Cormorant Garamond + Manrope
@@ -39,47 +39,61 @@
 
 ```bash
 npm install
-npm run dev
+npm run dev      # http://localhost:3000
 ```
 
 Скрипти:
 
 ```bash
+npm run dev          # next dev
+npm run build        # next build (production-збірка + перевірка типів)
+npm run start        # next start (production-сервер)
 npm run lint         # ESLint (TypeScript + React Hooks + Fast Refresh)
 npm run format       # Prettier --write
 npm run format:check # Prettier --check
 npm run typecheck    # tsc --noEmit
-npm run test         # Vitest (6 файлів, 13 тестів)
+npm run test         # Vitest (5 файлів, 11 тестів)
 npm run test:watch   # Vitest у watch-режимі
-npm run build        # tsc --noEmit && vite build
-npm run preview      # перегляд production-збірки (разом із /api)
 ```
 
-`.env.example` описує необов'язкову змінну `VITE_API_URL` (базовий URL API каталогу). За замовчуванням використовується `/api`. Секретів у змінних немає: усе, що потрапляє у `VITE_*`, бачить користувач.
+`.env.example` описує необов'язкову змінну `NEXT_PUBLIC_API_URL` (базовий URL API каталогу). За замовчуванням використовується `/api`. Секретів у змінних немає: усе, що потрапляє у `NEXT_PUBLIC_*`, бачить користувач.
 
-## Маршрути
+## Маршрути (App Router)
 
-| Маршрут        | Що показує                                  |
-| -------------- | ------------------------------------------- |
-| `/`            | вітальна сторінка N!KO Store                |
-| `/catalog`     | каталог, фільтри й пошук у query-параметрах |
-| `/product/:id` | сторінка інструменту (id із параметра URL)  |
-| `/cart`        | кошик                                       |
-| `/checkout`    | форма оформлення                            |
-| `/favorites`   | обране                                      |
-| `/about`       | ательє                                      |
-| `*`            | 404                                         |
+| URL             | Файл                               | Що показує                                  |
+| --------------- | ---------------------------------- | ------------------------------------------- |
+| `/`             | `app/(home)/page.tsx`              | вітальна сторінка N!KO Store (без хедера)   |
+| `/catalog`      | `app/(site)/catalog/page.tsx`      | каталог, фільтри й пошук у query-параметрах |
+| `/product/:id`  | `app/(site)/product/[id]/page.tsx` | сторінка інструменту (`id` із параметра)    |
+| `/cart`         | `app/(site)/cart/page.tsx`         | кошик                                       |
+| `/checkout`     | `app/(site)/checkout/page.tsx`     | форма оформлення                            |
+| `/favorites`    | `app/(site)/favorites/page.tsx`    | обране                                      |
+| `/about`        | `app/(site)/about/page.tsx`        | ательє                                      |
+| будь-який інший | `app/not-found.tsx`                | 404 зі статусом 404 і layout-ом сайту       |
+
+`app/(home)` і `app/(site)` — route groups: вони не додаються до URL, але дають головній та внутрішнім сторінкам різні layout-и.
 
 ## Структура проєкту
 
 ```text
-api/                         Vercel Functions (Web Standard fetch): products.ts, product.ts
-server/                      спільний обробник REST API для Vercel і Vite middleware
-  api.ts                     GET /api/products, GET /api/product?id=
-  viteApi.ts                 Vite-плагін для dev/preview (той самий обробник)
+app/                         Next.js App Router
+  layout.tsx                 кореневий layout: html/body, metadata, шрифти, глобальні стилі, <Providers>
+  providers.tsx              'use client': QueryClientProvider, SplitTransitionProvider, регідратація Zustand
+  error.tsx                  error boundary із кнопкою повтору
+  not-found.tsx              404 у SiteLayout + NotFoundPage (реальний HTTP 404)
+  (home)/layout.tsx          route group головної → HomeLayout
+  (home)/page.tsx            / → HomePage
+  (site)/layout.tsx          route group внутрішніх сторінок → SiteLayout
+  (site)/catalog/page.tsx    /catalog (Suspense + CatalogSkeleton навколо CatalogPage)
+  (site)/product/[id]/page.tsx
+  (site)/cart/page.tsx, checkout/page.tsx, favorites/page.tsx, about/page.tsx
+  api/products/route.ts      GET /api/products (Next Route Handler)
+  api/product/route.ts       GET /api/product?id=:id (Next Route Handler)
+server/                      спільна серверна логіка (без залежності від Vite/Vercel Functions)
+  api.ts                     handleApiRequest(request): Response
   data/products.ts           дані каталогу (використовує лише сервер)
 src/
-  api/                       http.ts (fetch + ApiError), products.ts, orders.ts
+  api/                       http.ts (fetch + ApiError), products.ts, orders.ts (DummyJSON)
   components/
     cart/                    CartLineItem, CartSummary, CartDrawerItem
     catalog/                 ActiveFilters, CatalogSkeleton, FilterRail, ProductCard
@@ -97,32 +111,32 @@ src/
   hooks/                     useProducts, useProduct, useCartDetails, useCatalogFilters, useCheckout,
                              useHeroShowcase, useSelect, useSplitTransitionController,
                              useDocumentTitle, useScrollToTop
-  layouts/                   HomeLayout, SiteLayout, PageOutlet
-  pages/                     сторінки + тести сторінок
+  layouts/                   HomeLayout, SiteLayout (приймають children замість React Router Outlet)
   query/queryClient.ts       createQueryClient, queryKeys
   schemas/checkoutSchema.ts  Zod-схема, типи входу/виходу форми та CheckoutFieldName
   store/                     cartStore, favoritesStore, uiStore + selectors, stores.test.ts
   styles/                    tokens.css, layout.css, catalog.css, drawer.css, pages.css,
                              home.css, split.css, states.css
-  test/                      setup.ts, render.tsx, fixtures.ts
+  test/                      setup.ts, render.tsx, fixtures.ts, nextNavigationMock.ts, nextLinkMock.tsx
   types/                     catalog.ts, order.ts, select.ts, showcase.ts
   utils/                     catalogFilters.ts, format.ts, motion.ts
-  App.tsx, App.test.tsx      маршрути, layout-и, інтеграційний тест із підміненим API
-  main.tsx                   точка входу: QueryClientProvider + BrowserRouter + StrictMode
-  vite-env.d.ts
+  views/                     екранні компоненти сторінок + тести (назва views, щоб Next не плутав із Pages Router)
+next.config.ts               конфіг Next (turbopack.root, poweredByHeader: false)
+vitest.config.ts             конфіг Vitest + React Testing Library
 public/                      локальні фото, 3D-моделі, favicon, robots.txt
-vercel.json                  includeFiles для functions + SPA rewrite, що не зачіпає /api
 ```
 
 ### Потік рендеру (return) і layout-и
 
-1. `main.tsx` створює `QueryClient`, монтує `<StrictMode><QueryClientProvider><BrowserRouter><App /></BrowserRouter></QueryClientProvider></StrictMode>` у `#root`.
-2. `App.tsx` повертає `<SplitTransitionProvider><Routes>…</Routes></SplitTransitionProvider>`: маршрут `/` живе в `HomeLayout`, решта — у `SiteLayout`.
-3. `HomeLayout` повертає лише `<div className="app"><main id="main-content"><PageOutlet fallbackLabel="Готуємо сцену…" /></main></div>` — без хедера й футера.
-4. `SiteLayout` повертає skip-link, `Header`, `<main>` із `PageOutlet`, `Footer`, `CartDrawer`, `MobileMenu`, `Toast`; `useScrollToTop()` викликається в обох layout-ах, а `closePanels` закриває панелі при виході з layout-у.
-5. `PageOutlet` (`src/layouts/PageOutlet.tsx`) — спільний вихід layout-маршруту: `<Suspense fallback={<PageLoader/>}><PageTransition><Outlet /></PageTransition></Suspense>`. Він прибирає дублювання між layout-ами й тримає lazy-завантаження сторінок на рівні layout-у.
-6. Кожна сторінка повертає семантичний контейнер (`div.page-shell` / `div.catalog-shell` / `div.checkout-page`) із заголовком `h1` та секціями-компонентами; великі сторінки розбиті на feature-компоненти (`components/home`, `components/product`, `components/checkout`, `components/catalog`, `components/cart`), а повторювані UI-стани й контроли — на `components/ui`. `PageTransition` перемонтовує сторінку за `pathname`, тому переходи мають fade/translate, а зміна query-параметрів каталогу анімацію не перезапускає.
-7. **Стан відокремлено від рендеру:** `CheckoutPage` використовує `useCheckout` (RHF + Zod + `useMutation` + інвалідація), `HeroShowcase` — `useHeroShowcase`, `Select` — `useSelect`, `SplitTransitionProvider` — `useSplitTransitionController`. Zustand-селектори (`selectCartCount`, `selectCartItems`, `selectFavoriteIds`, `selectFavoritesCount`, `selectIsCartOpen`, `selectIsMenuOpen`, `selectToast`) живуть у store-файлах, тому компоненти не дублюють обчислення й не підписуються на зайві поля стану. Чиста фільтрація каталогу — в `src/utils/catalogFilters.ts`.
+1. `app/layout.tsx` (Server Component) повертає `<html lang="uk"><head>…шрифти…</head><body><Providers>{children}</Providers></body></html>`, експортує `metadata` і `viewport` та імпортує глобальні стилі.
+2. `app/providers.tsx` (`'use client'`) створює `QueryClient` через `useState(createQueryClient)`, обгортає children у `QueryClientProvider` і `SplitTransitionProvider`; у `useEffect` викликає `persist.rehydrate()` для кошика й обраного, щоб уникнути SSR-розбіжностей із `localStorage`.
+3. `app/(home)/layout.tsx` повертає `<HomeLayout>{children}</HomeLayout>`: `HomeLayout` (клієнтський) рендерить `<div className="app"><main id="main-content" className="app-main"><PageTransition>{children}</PageTransition></main></div>` — без хедера й футера.
+4. `app/(site)/layout.tsx` повертає `<SiteLayout>{children}</SiteLayout>`: `SiteLayout` рендерить skip-link, `Header`, `<main>` із `PageTransition`, `Footer`, `CartDrawer`, `MobileMenu`, `Toast`; `useScrollToTop()` викликається в обох layout-ах, `closePanels` закриває панелі при виході з layout-у.
+5. `PageTransition` використовує `usePathname()` із `next/navigation` як `key`, тому перехід між сторінками має fade/translate/blur, а зміна query-параметрів каталогу анімацію не перезапускає.
+6. Next.js сам код-сплітить маршрути; важкі 3D-компоненти (`Hero3DScene`, `ModelViewerModal`) додатково вантажаться через `React.lazy` + `Suspense` лише на головній.
+7. **Стан відокремлено від рендеру:** `CheckoutPage` використовує `useCheckout` (RHF + Zod + `useMutation` + інвалідація), `HeroShowcase` — `useHeroShowcase`, `Select` — `useSelect`, `SplitTransitionProvider` — `useSplitTransitionController`. Zustand-селектори (`selectCartCount`, `selectCartItems`, `selectFavoriteIds`, `selectFavoritesCount`, `selectIsCartOpen`, `selectIsMenuOpen`, `selectToast`) живуть у store-файлах. Чиста фільтрація каталогу — в `src/utils/catalogFilters.ts`.
+8. **Навігація Next.js:** `next/link` у `Header`, `Footer`, `MobileMenu`, картках і кошику; активний пункт меню обчислюється через `usePathname()`; пошук у шапці та фільтри каталогу оновлюють URL через `useRouter().replace/push` + `useSearchParams()`; `SplitLink` виконує `router.push(href)` після split-анімації; `ProductPage` читає `id` через `useParams()`.
+9. **404:** `app/not-found.tsx` обгортає `NotFoundPage` у `SiteLayout`, тому невідомий URL (зокрема `/loyalty`) повертає HTTP 404 із хедером/футером.
 
 ## Публічний REST API та робота з даними
 
@@ -130,21 +144,20 @@ vercel.json                  includeFiles для functions + SPA rewrite, що �
 
 | Метод | URL                               | Призначення                                                                   | Де реалізовано                      |
 | ----- | --------------------------------- | ----------------------------------------------------------------------------- | ----------------------------------- |
-| GET   | `/api/products`                   | список інструментів, категорії, бренди, лічильники                            | Vercel Function `api/products.ts`   |
-| GET   | `/api/product?id=:id`             | один інструмент за `id`; 404, якщо не знайдено                                | Vercel Function `api/product.ts`    |
+| GET   | `/api/products`                   | список інструментів, категорії, бренди, лічильники                            | `app/api/products/route.ts`         |
+| GET   | `/api/product?id=:id`             | один інструмент за `id`; 404, якщо не знайдено                                | `app/api/product/route.ts`          |
 | POST  | `https://dummyjson.com/carts/add` | створення замовлення (імітація запису: DummyJSON повертає кошик, не зберігає) | `src/api/orders.ts` (публічний API) |
 
 - Ключів API немає: обидва API публічні та працюють із браузера. DummyJSON підтримує CORS.
-- **Каталог** віддають власні Vercel Functions зі спільним обробником `server/api.ts` і даними `server/data/products.ts`. Для локальної розробки й `npm run preview` той самий обробник підключено як Vite middleware (`server/viteApi.ts`, плагін `nikoApiPlugin` у `vite.config.ts`), тому `npm run dev` робить справжні `fetch`-запити на `/api/*` без MSW.
-- `vercel.json` містить `includeFiles` (`server`, `src/types`), щоб Vercel Functions бачили спільний обробник, і rewrite для SPA (`/((?!api).*)` → `/index.html`), який не перехоплює `/api/*` — прямі посилання на `/product/3` після оновлення не дають 404.
+- **Каталог** віддають Next.js Route Handlers (`app/api/products/route.ts`, `app/api/product/route.ts`), які викликають спільний обробник `handleApiRequest` із `server/api.ts`; дані — `server/data/products.ts`. Жодного `vercel.json` чи окремих Vercel Functions не потрібно: Next автоматично розгортає Route Handlers на Vercel.
 - **Запис** іде в публічний DummyJSON `POST /carts/add` (імітація, дозволена умовою для теми «Інтернет-магазин»). Сервер повертає створений кошик; після успіху застосунок сам очищає кошик і інвалідує кеш товарів. Після перезавантаження сторінки каталог знову показує початкові дані — це очікувано для імітованого запису.
-- Production перевірено 17.12.2026: `GET https://store-sandy-nu-43.vercel.app/api/products` повертає 12 товарів, `GET /api/product?id=3` — Neumann U87 Ai, `/product/3` відкривається напряму, а повний сценарій замовлення з сайту створює кошик у DummyJSON (`N!KO-0209`) і показує success-екран.
-- Щоб перевірити стан помилки API вручну, запустіть dev-сервер із недоступним `VITE_API_URL` (наприклад, `VITE_API_URL=https://invalid.example`) або вимкніть мережу: каталог і сторінка товару покажуть `ErrorState` з кнопкою «Спробувати ще раз». Стани loading / error / empty також покриті тестами з підміненим API.
+- Production на Vercel перевірено 17.12.2026 (Next.js-деплой): `GET /api/products` повертає 12 товарів, `GET /api/product?id=3` — Neumann U87 Ai, `GET /api/product?id=999` — 404, `/no-such-page` і `/loyalty` — HTTP 404 зі сторінкою 404, `/catalog`, `/product/3`, `/` повертають 200; у браузері працюють пошук, сортування, перехід на товар, кошик і checkout. Локально також перевірено `npm run build && npm run start`.
+- Щоб перевірити стан помилки API вручну, запустіть застосунок із недоступним `NEXT_PUBLIC_API_URL` (наприклад, `NEXT_PUBLIC_API_URL=https://invalid.example`) або вимкніть мережу: каталог і сторінка товару покажуть `ErrorState` з кнопкою «Спробувати ще раз». Стани loading / error / empty також покриті тестами з підміненим API.
 
 ### TanStack Query (рівень A)
 
-- `src/query/queryClient.ts` — `QueryClient` (staleTime 60 с, retry 1, без refetch на фокус) і фабрика ключів: `['products']`, `['products', 'detail', id]`.
-- `src/hooks/useProducts.ts` і `src/hooks/useProduct.ts` — тонкі обгортки над `useQuery`. Вони передають `signal` із `queryFn` у `fetch`, тому під час швидкої навігації або зміни id попередні запити скасовуються, а застарілі дані не показуються. Публічний інтерфейс хуків (`status`, `data`/`product`, `error`, `retry`) збережено для компонентів.
+- `src/query/queryClient.ts` — `QueryClient` (staleTime 60 с, retry 1, без refetch на фокус) і фабрика ключів: `['products']`, `['products', 'detail', id]`. На клієнті створюється один раз у `app/providers.tsx`.
+- `src/hooks/useProducts.ts` і `src/hooks/useProduct.ts` — тонкі обгортки над `useQuery`. Вони передають `signal` із `queryFn` у `fetch`, тому під час швидкої навігації або зміни id попередні запити скасовуються, а застарілі дані не показуються.
 - `src/hooks/useCartDetails.ts` — власний хук, який поєднує клієнтський кошик Zustand (`{ id, qty }`) із серверними товарами з кешу `['products']` через `useMemo`; його читають `CartDrawer`, `CartPage`, `CheckoutPage` (а `Header` рахує кількість примітивним селектором).
 - `useCheckout` (логіка `CheckoutPage`) використовує `useMutation`: `mutationFn` викликає `createOrder` (`src/api/orders.ts`), `onSuccess` очищає кошик, показує success-екран і викликає `queryClient.invalidateQueries({ queryKey: ['products'] })` — активні запити каталогу/деталей перезапитуються, а закешовані деталі стають stale.
 - `src/api/http.ts` — спільний типізований `fetch`-клієнт із `AbortSignal`, `ApiError` і необов'язковим `baseUrl`; `src/api/products.ts` і `src/api/orders.ts` — окремі модулі API, у компонентах `fetch` немає.
@@ -153,31 +166,31 @@ vercel.json                  includeFiles для functions + SPA rewrite, що �
 
 ```mermaid
 flowchart TD
-  App --> SplitTransitionProvider
-  SplitTransitionProvider --> Routes
+  RootLayout["app/layout.tsx"] --> Providers
+  Providers --> SplitTransitionProvider
   SplitTransitionProvider --> SplitTransition
-  Routes --> HomeLayout
-  Routes --> SiteLayout
+  Providers --> HomeLayout
+  Providers --> SiteLayout
 
-  HomeLayout --> PageOutletHome["PageOutlet"]
-  PageOutletHome --> PageLoaderHome["PageLoader / PageTransition"]
-  PageOutletHome --> HomePage
+  HomeLayout --> PageTransitionHome["PageTransition"]
+  PageTransitionHome --> HomePage
 
   SiteLayout --> Header
-  SiteLayout --> PageOutletSite["PageOutlet"]
-  PageOutletSite --> PageLoaderSite["PageLoader / PageTransition"]
+  SiteLayout --> PageTransitionSite["PageTransition"]
   SiteLayout --> Footer
   SiteLayout --> CartDrawer
   SiteLayout --> MobileMenu
   SiteLayout --> Toast
 
-  PageOutletSite --> CatalogPage
-  PageOutletSite --> ProductPage
-  PageOutletSite --> CartPage
-  PageOutletSite --> CheckoutPage
-  PageOutletSite --> FavoritesPage
-  PageOutletSite --> AboutPage
-  PageOutletSite --> NotFoundPage
+  PageTransitionSite --> CatalogPage
+  PageTransitionSite --> ProductPage
+  PageTransitionSite --> CartPage
+  PageTransitionSite --> CheckoutPage
+  PageTransitionSite --> FavoritesPage
+  PageTransitionSite --> AboutPage
+  RootLayout --> NotFound["app/not-found.tsx"]
+  NotFound --> SiteLayout
+  NotFound --> NotFoundPage
 
   HomePage --> HomeHero
   HomePage --> HomeBrandMarquee
@@ -265,8 +278,8 @@ flowchart TD
   ProductsHook[("useProducts / useProduct")]
   ProductsApi[("src/api/products.ts")]
   Http[("src/api/http.ts<br/>fetch + AbortSignal + ApiError")]
-  VercelApi[("Vercel Functions<br/>api/products.ts, api/product.ts<br/>server/api.ts")]
-  DevApi[("Vite middleware<br/>server/viteApi.ts (dev/preview)")]
+  NextApi[("Next Route Handlers<br/>app/api/products/route.ts<br/>app/api/product/route.ts")]
+  ServerHandler[("server/api.ts<br/>handleApiRequest")]
   ProductsData[("server/data/products.ts")]
   OrdersApi[("src/api/orders.ts")]
   DummyJson[("DummyJSON<br/>POST /carts/add")]
@@ -278,10 +291,9 @@ flowchart TD
   ProductsHook <-- "queryKey, signal" --> QueryCache
   ProductsHook -- "queryFn({ signal })" --> ProductsApi
   ProductsApi --> Http
-  Http -- "/api/*" --> VercelApi
-  Http -. "dev / preview" .-> DevApi
-  VercelApi --> ProductsData
-  DevApi --> ProductsData
+  Http -- "/api/*" --> NextApi
+  NextApi --> ServerHandler
+  ServerHandler --> ProductsData
 
   CatalogPage --> ProductsHook
   ProductPage --> ProductsHook
@@ -295,13 +307,13 @@ flowchart TD
   CartDetails --> CartPage
   CartDetails --> CheckoutPage
 
-  CheckoutPage -- "useMutation: createOrder(payload)" --> OrdersApi
+  CheckoutPage -- "useCheckout: useMutation → createOrder(payload)" --> OrdersApi
   OrdersApi --> Http
   Http -- "https://dummyjson.com/carts/add" --> DummyJson
   CheckoutPage -- "onSuccess: clearCart()" --> CartStore
   CheckoutPage -- "onSuccess: invalidateQueries(['products'])" --> QueryCache
 
-  CartStore -- "totalQty (селектор)" --> Header
+  CartStore -- "selectCartCount" --> Header
   CartStore --> CartDrawer
   CartStore --> CartPage
   CartStore --> CheckoutPage
@@ -339,7 +351,7 @@ flowchart TD
 ### Як вимірювано
 
 - Тимчасова обгортка `<Profiler id="ProductGrid" onRender={...}>` навколо `.product-grid` у `CatalogPage` + лічильник викликів рендеру всередині `ProductCard`.
-- Dev-збірка React 19.3.1 зі `StrictMode` (тому в dev кожен рендер виконується двічі), Chromium, viewport 800 px, `npm run dev`.
+- Dev-збірка React 19.3.1 зі `StrictMode` (тому в dev кожен рендер виконується двічі), Chromium, viewport 800 px.
 - Сценарій: відкрити `/catalog`, дочекатися 12 карток, обнулити лічильники, послідовно ввести `fender` (6 символів → 6 commit'ів), у полі пошуку каталогу залишається 4 картки Fender.
 - Інструментування після вимірювання прибрано; у коді залишився лише `React.memo`.
 
@@ -355,36 +367,35 @@ flowchart TD
 ### Що виправлено
 
 - `ProductCard` обгорнуто в `React.memo` (`src/components/catalog/ProductCard.tsx`): картка перемальовується лише тоді, коли змінився її проп `product`. Під час пошуку/фільтрації об'єкти з кешу зберігають референції, тому 4 картки, що залишилися в списку, не рендеряться повторно (лише 8 зайвих розмонтовуються).
-- Додатково `Header` читає кількість товарів у кошику примітивним селектором Zustand (`state.items.reduce(...)`) замість `useCartDetails`, тому шапка не залежить від запиту товарів і не перерендерюється разом із ним.
+- Додатково `Header` читає кількість товарів у кошику примітивним селектором Zustand (`selectCartCount`) замість `useCartDetails`, тому шапка не залежить від запиту товарів і не перерендерюється разом із ним.
 
 `baseDuration` після фіксу лишається високим, бо це теоретична вартість повного рендеру піддерева без мемоізації; фактичний `actualDuration` впав у ~7.6 раза, а рендери карток — до нуля.
 
 ## Тести (рівень A)
 
-Vitest 5 + React Testing Library + `@testing-library/jest-dom` + `@testing-library/user-event`, середовище jsdom. Конфігурація — у `vite.config.ts` (`test`), setup — `src/test/setup.ts`, хелпер рендеру з `QueryClientProvider` + `MemoryRouter` — `src/test/render.tsx`, фікстури — `src/test/fixtures.ts`. API підмінюється через `vi.mock('../api/products')` і `vi.mock('../api/orders')`; в інтеграційному тесті `src/App.test.tsx` підміна підключена на рівні всього `App`.
+Vitest 5 + React Testing Library + `@testing-library/jest-dom` + `@testing-library/user-event`, середовище jsdom. Конфігурація — у `vitest.config.ts`, setup — `src/test/setup.ts`, хелпер рендеру з `QueryClientProvider` — `src/test/render.tsx`, фікстури — `src/test/fixtures.ts`. Оскільки тести рендерять клієнтські компоненти поза Next.js runtime, у setup глобально підмінюються `next/navigation` (стан-залежний мок `src/test/nextNavigationMock.ts` із `usePathname`, `useSearchParams`, `useParams`, `useRouter`) і `next/link` (`src/test/nextLinkMock.tsx`, рендерить `<a href>`). Модулі API підмінюються через `vi.mock('../api/products')` і `vi.mock('../api/orders')`.
 
-`npm test` — **6 файлів, 13 тестів, усі проходять**:
+`npm test` — **5 файлів, 11 тестів, усі проходять**:
 
-| Файл                                      | Що перевіряє                                                                                                                                                                    |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/App.test.tsx`                        | роутер і layout-и на рівні App із підміненим API: `/catalog` → клік по товару → `/product/:id`; 404 для невідомого шляху                                                        |
-| `src/pages/CatalogPage.test.tsx`          | стан завантаження → список із підміненого API; помилка з кнопкою повтору й повторний запит; порожній результат фільтра й скидання фільтрів                                      |
-| `src/pages/ProductPage.test.tsx`          | завантаження товару за `:id` із маршруту, передавання `AbortSignal` в API; 404 → `NotFoundPage`, якщо API повернув `null`                                                       |
-| `src/pages/CheckoutPage.test.tsx`         | валідація Zod з `aria-invalid`/`aria-describedby`; успішна мутація: payload, success-екран, очищення кошика, `invalidateQueries(['products'])`; помилка сервера не очищає кошик |
-| `src/components/layout/CartFlow.test.tsx` | спільний стан Zustand: лічильник у `Header` і вміст `CartDrawer`; відкриття/закриття compound-панелі `Drawer`                                                                   |
-| `src/store/stores.test.ts`                | `cartStore` (додавання, сумування кількості, видалення, очищення) і `favoritesStore` (перемикання, очищення)                                                                    |
+| Файл                                      | Що перевіряє                                                                                                                                                                                         |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/views/CatalogPage.test.tsx`          | стан завантаження → список із підміненого API; Next `<Link>` має `href="/product/1"`; помилка з кнопкою повтору й повторний запит; порожній результат пошуку через оновлення URL і скидання фільтрів |
+| `src/views/ProductPage.test.tsx`          | завантаження товару за `id` із `useParams()` (мок next/navigation) і передавання `AbortSignal` в API; 404 → `NotFoundPage`, якщо API повернув `null`                                                 |
+| `src/views/CheckoutPage.test.tsx`         | валідація Zod з `aria-invalid`/`aria-describedby`; успішна мутація: payload, success-екран, очищення кошика, `invalidateQueries(['products'])`; помилка сервера не очищає кошик                      |
+| `src/components/layout/CartFlow.test.tsx` | спільний стан Zustand: активне посилання `Header` (`usePathname` + `href`), лічильник кошика, вміст `CartDrawer`; відкриття/закриття compound-панелі `Drawer`                                        |
+| `src/store/stores.test.ts`                | `cartStore` (додавання, сумування кількості, видалення, очищення) і `favoritesStore` (перемикання, очищення)                                                                                         |
 
 ## TypeScript (рівень A)
 
-- `tsconfig.json`: `strict: true`, `noUnusedLocals`, `noUnusedParameters`, `noFallthroughCasesInSwitch`, `verbatimModuleSyntax`, `jsx: react-jsx`, `moduleResolution: bundler`; у `include` — `src`, `server`, `api`, `vite.config.ts`.
-- Типи предметної області — `src/types/catalog.ts` (`Product`, `ProductSpec`, `ProductsResponse`), `src/types/order.ts` (`OrderPayload`, `OrderResponse`, `DeliveryMethod`), `src/types/showcase.ts`.
-- Типізовано пропси всіх компонентів, стан Zustand (`create<CartState>()(...)`), відповіді API (`apiRequest<T>`), вхід/вихід форми (`CheckoutFormInput` / `CheckoutFormOutput` через `z.input`/`z.output`), події, R3F-сцену (`THREE.Object3D`, `THREE.Mesh`, `THREE.Group`).
-- `any` у коді немає (лише `expect.any(AbortSignal)` у тесті). `npm run typecheck` і `npm run build` (`tsc --noEmit && vite build`) проходять без помилок.
-- ESLint налаштовано на `**/*.{ts,tsx}` через `typescript-eslint`, правила React Hooks і Fast Refresh збережені; `@typescript-eslint/no-explicit-any` входить у recommended-конфіг.
+- `tsconfig.json`: `strict: true`, `noUnusedLocals`, `noUnusedParameters`, `noFallthroughCasesInSwitch`, `verbatimModuleSyntax`, `jsx: react-jsx`, `moduleResolution: bundler`, plugin `next`; у `include` — `next-env.d.ts`, усі `.ts/.tsx`, `.next/types`; Next під час збірки сам генерує `next-env.d.ts` (у `.gitignore`).
+- Типи предметної області — `src/types/catalog.ts` (`Product`, `ProductSpec`, `ProductsResponse`), `src/types/order.ts` (`OrderPayload`, `OrderResponse`, `DeliveryMethod`), `src/types/select.ts`, `src/types/showcase.ts`.
+- Типізовано пропси всіх компонентів, стан Zustand (`create<CartState>()(...)`), відповіді API (`apiRequest<T>`), вхід/вихід форми (`CheckoutFormInput` / `CheckoutFormOutput` через `z.input`/`z.output`), події, R3F-сцену (`THREE.Object3D`, `THREE.Mesh`, `THREE.Group`), layout-и Next із `children: ReactNode`.
+- `any` у коді немає (лише `expect.any(AbortSignal)` у тесті). `npm run typecheck` і `npm run build` (`next build`, який також перевіряє типи) проходять без помилок.
+- ESLint налаштовано на `**/*.{ts,tsx}` через `typescript-eslint`, правила React Hooks і Fast Refresh збережені; для Next-конвенції `metadata`/`viewport` дозволені як export names.
 
 ## Доступність (рівень C)
 
-Перевірено **axe-core 4.10.2** (рушій axe DevTools) із тегами WCAG 2.1 A/AA (17.12.2026, локальний dev, після завершення анімації `PageTransition`):
+Перевірено **axe-core 4.10.2** (рушій axe DevTools) із тегами WCAG 2.1 A/AA (17.12.2026, локальна production-збірка Next.js `npm run start`, після завершення анімації `PageTransition`):
 
 | Екран                                | Порушення |
 | ------------------------------------ | --------- |
@@ -393,10 +404,9 @@ Vitest 5 + React Testing Library + `@testing-library/jest-dom` + `@testing-libra
 | `/product/1`                         | 0         |
 | `/cart` (порожній)                   | 0         |
 | `/checkout` (порожній)               | 0         |
-| `/checkout` (з товаром у кошику)     | 0         |
 | `/favorites`                         | 0         |
 | `/about`                             | 0         |
-| `/nope` (404)                        | 0         |
+| `/no-such-page` (404)                | 0         |
 | відкритий кошик (`CartDrawer`)       | 0         |
 | відкрите мобільне меню               | 0         |
 
@@ -406,31 +416,32 @@ Vitest 5 + React Testing Library + `@testing-library/jest-dom` + `@testing-libra
 
 ## Кастомний компонент і роутер
 
-- **Кастомний компонент:** `src/components/ui/Select.tsx` — доступний select-only combobox за ARIA APG (клавіатура ↑ ↓ Home End Enter Esc, `aria-activedescendant`, закриття по кліку поза меню) для сортування каталогу. Другий приклад — compound `Drawer` на нативному `<dialog>`.
-- **Роутер:** React Router 7; вкладені layout-маршрути `HomeLayout`/`SiteLayout`, lazy-сторінки, динамічний `/product/:id`, 404 `*`. Навігаційні посилання — `Link`/`NavLink`, переходи між головною та каталогом — через `SplitLink` із `SplitTransitionProvider`.
+- **Кастомний компонент:** `src/components/ui/Select.tsx` — доступний select-only combobox за ARIA APG (клавіатура ↑ ↓ Home End Enter Esc, `aria-activedescendant`, закриття по кліку поза меню) для сортування каталогу; логіка — в `src/hooks/useSelect.ts`. Другий приклад — compound `Drawer` на нативному `<dialog>`.
+- **Роутер:** Next.js App Router: route groups `(home)`/`(site)` з різними layout-ами, динамічний сегмент `product/[id]`, `app/not-found.tsx`, `app/error.tsx`; навігація — `Link` із `next/link`, `useRouter`, `usePathname`, `useSearchParams`, `useParams` із `next/navigation`, переходи з головної — через `SplitLink`.
 
 ## Відповіді на коментарі попереднього рев'ю (14.12.2026)
 
-| Коментар                                              | Що зроблено в поточній версії                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| «Мок апі має бути в App» / «Замокати апі»             | Рантайм тепер працює з реальним публічним REST API (Vercel Functions `/api/*` + DummyJSON для запису), тому MSW у `App` більше не потрібен. Для тестів API підмінюється через `vi.mock`: у `src/App.test.tsx` підміна підключена на рівні всього `App` (роутер + layout-и + сторінки), а сторінкові тести підміняють модулі API. Якщо викладач наполягатиме на MSW у рантаймі, його можна повернути як окремий dev-режим, не змінюючи production-API. |
-| «Функцію перенести на рівень layout»                  | `useScrollToTop()` викликається в `HomeLayout` і `SiteLayout`; спільний рендер lazy-сторінки (`Suspense` + `PageTransition` + `Outlet`) винесено в `PageOutlet` (`src/layouts/PageOutlet.tsx`) і використовується обома layout-ами замість дублювання.                                                                                                                                                                                                |
-| «Порозібратися з перенесенням HomeLayout-компонентів» | `HomeLayout` містить лише `<main>` і `PageOutlet`; секції головної — у `components/home/`, layout-компоненти — у `components/layout/`, спільні UI-компоненти — у `components/ui/`, feature-компоненти — у `components/catalog`, `components/product`, `components/checkout`.                                                                                                                                                                          |
-| «Проаналізувати return та флоудіаграму»               | Додано розділ «Структура проєкту» з описом ланцюжка `return` від `main.tsx` до сторінок і секцій; Mermaid-діаграми дерева компонентів і потоку даних оновлено під фактичний код (включно з `PageOutlet` і новими шляхами після реструктуризації).                                                                                                                                                                                                     |
-| «Проаналізувати / реалізувати компонентний підхід»    | Великі сторінки розбиті на feature-компоненти; повторювані стани й контроли — в `components/ui`; `PageOutlet` прибирає дублювання layout-ів; `Drawer` — Compound Components; `ProductCard` — `React.memo`.                                                                                                                                                                                                                                            |
-| «Лояльність добавити» (імовірно «лояут»)              | Уточнено: ідеться про layout, а не про програму лояльності. Layout-структура описана вище: `HomeLayout`/`SiteLayout` + `PageOutlet`, layout-компоненти в `components/layout/`; окрему програму лояльності не додано.                                                                                                                                                                                                                                  |
-| «Layout у App та main»                                | `main.tsx` монтує застосунок із провайдерами (`StrictMode`, `QueryClientProvider`, `BrowserRouter`); `App.tsx` оголошує `Routes` і прив'язує `HomeLayout`/`SiteLayout`; самі layout-и — в `src/layouts/`.                                                                                                                                                                                                                                             |
-| «Кастомний компонент»                                 | `Select` (ARIA combobox) і compound `Drawer` на `<dialog>`; обидва використовуються в реальних сценаріях (сортування каталогу, кошик, мобільне меню).                                                                                                                                                                                                                                                                                                 |
-| «Роутер»                                              | React Router 7: вкладені layout-маршрути, lazy-сторінки, `:id`, 404.                                                                                                                                                                                                                                                                                                                                                                                  |
+| Коментар                                              | Що зроблено в поточній версії                                                                                                                                                                                                                                                                                                                                                                                               |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| «Мок апі має бути в App» / «Замокати апі»             | Рантайм працює з реальним API: Next.js Route Handlers `/api/*` + DummyJSON для запису. Для тестів API підмінюється через `vi.mock`, а Next-навігація — через `src/test/setup.ts` (`nextNavigationMock`, `nextLinkMock`); сторінкові тести перевіряють роутерні хуки й `href` без запуску Next-сервера. Якщо викладач наполягатиме на MSW у рантаймі, його можна повернути як окремий dev-режим, не змінюючи production-API. |
+| «Функцію перенести на рівень layout»                  | `useScrollToTop()` викликається в `HomeLayout` і `SiteLayout`; самі layout-и приймають `children` і підключені через `app/(home)/layout.tsx` та `app/(site)/layout.tsx`, тому спільної логіки в сторінках немає.                                                                                                                                                                                                            |
+| «Порозібратися з перенесенням HomeLayout-компонентів» | `HomeLayout` містить лише `<main>` і `PageTransition`; секції головної — у `components/home/`, layout-компоненти — у `components/layout/`, спільні UI-компоненти — у `components/ui/`, feature-компоненти — у `components/catalog`, `components/product`, `components/checkout`, `components/cart`.                                                                                                                         |
+| «Проаналізувати return та флоудіаграму»               | У README описано ланцюжок `return` від `app/layout.tsx` і `Providers` через route-group layout-и до сторінок і секцій; Mermaid-діаграми дерева компонентів і потоку даних оновлено під фактичний код Next.js.                                                                                                                                                                                                               |
+| «Проаналізувати / реалізувати компонентний підхід»    | Великі сторінки розбиті на feature-компоненти; повторювані стани й контроли — в `components/ui`; `Drawer` — Compound Components; `ProductCard` — `React.memo`; стан і логіка — в окремих хуках.                                                                                                                                                                                                                             |
+| «Лояльність добавити» (імовірно «лояут»)              | Уточнено: ідеться про layout, а не про програму лояльності. Layout-структура описана вище: `HomeLayout`/`SiteLayout` + Next route groups; окрему програму лояльності не додано (маршрут `/loyalty` повертає 404).                                                                                                                                                                                                           |
+| «Layout у App та main»                                | У Next роль `main.tsx` виконує `app/layout.tsx` (html/body, metadata, шрифти, стилі, `<Providers>`), а роль `App.tsx` — route-group layout-и `app/(home)/layout.tsx` і `app/(site)/layout.tsx` із `HomeLayout`/`SiteLayout`.                                                                                                                                                                                                |
+| «Кастомний компонент»                                 | `Select` (ARIA combobox, `useSelect`) і compound `Drawer` на `<dialog>`; обидва використовуються в реальних сценаріях.                                                                                                                                                                                                                                                                                                      |
+| «Роутер»                                              | Next.js App Router: route groups, `[id]`, `not-found.tsx`, `error.tsx`, `Link`/`useRouter`/`useParams`/`useSearchParams`, 404 з реальним HTTP-статусом.                                                                                                                                                                                                                                                                     |
 
 ## Анімації та 3D
 
-- `PageTransition` перемонтовує сторінку за `pathname` і дає м'який вхід: opacity + translateY + короткий blur. Зміна query-параметрів на каталозі не перезапускає анімацію.
-- `Reveal` — поява секцій через `IntersectionObserver` із затримками; без бібліотек.
+- `PageTransition` перемонтовує вміст за `usePathname()` і дає м'який вхід: opacity + translateY + короткий blur. Зміна query-параметрів на каталозі не перезапускає анімацію.
+- `Reveal` — поява секцій через `IntersectionObserver` із затримками; без бібліотек; SSR-безпечний початковий стан.
 - Герой — справжня WebGL-сцена на React Three Fiber: три GLB-моделі, камера, світло, контактні тіні й OrbitControls.
+- `HeroShowcase` монтує 3D-сцену лише після потрапляння у viewport (або одразу на клієнті без `IntersectionObserver`) і попередньо завантажує чанки через `requestIdleCallback`/`setTimeout`.
 - Обрана модель стоїть у центрі, дві інші — з боків/позаду, з меншим масштабом і прозорістю. Стрілки та кнопки внизу перемикають модель; панель ліворуч оновлює бренд, категорію, назву, опис і параметри.
 - Клік по активній моделі або кнопка «Роздивитися в 3D» відкриває великий перегляд у нативному `<dialog>`: більший canvas, OrbitControls, опис, цитата й історія моделі. Закриття — кнопка, Esc або клік по фону.
-- Освітлення — `RoomEnvironment` + spot/directional/point lights; без зовнішніх HDR-файлів. Фон — темна сцена з м’яким світловим колом і латунними кільцями.
+- Освітлення — `RoomEnvironment` + spot/directional/point lights; без зовнішніх HDR-файлів.
 - `Hero3DScene` і `ModelViewerModal` вантажаться окремими lazy-чанками лише на головній; GLB попередньо завантажуються, поки показується стан «Завантажуємо 3D».
 - Якщо WebGL недоступний, показується текстовий fallback, а опис моделі залишається доступним у панелі.
 - `prefers-reduced-motion` вимикає CSS-анімації hero, marquee, reveal і split-transition; 3D-модель рухається лише з ініціативи користувача.
@@ -489,8 +500,8 @@ Gibson Les Paul Standard і Gibson ES-335 залишені з локальним
 
 ### D — зроблено
 
-- React Router, вкладені layout-маршрути, lazy-сторінки, маршрут `/product/:id`, 404, `vercel.json` із rewrite, що не зачіпає `/api`.
-- Публічний REST API: `GET /api/products`, `GET /api/product?id=` (Vercel Functions + спільний обробник для Vite dev/preview), `POST https://dummyjson.com/carts/add` для запису.
+- Next.js App Router: route groups `(home)`/`(site)`, вкладені layout-и, сторінка деталей `/product/[id]`, `app/not-found.tsx` зі статусом 404, `app/error.tsx`; `vercel.json` не потрібен.
+- Публічний REST API: `GET /api/products`, `GET /api/product?id=` (Next Route Handlers + спільний обробник `server/api.ts`), `POST https://dummyjson.com/carts/add` для запису.
 - Модулі API: `src/api/http.ts`, `src/api/products.ts`, `src/api/orders.ts`; `fetch` лише в `http.ts`.
 - Стани loading / error / retry / empty: `CatalogSkeleton`, `PageLoader`, `ErrorState`, `EmptyState`.
 - Скасування запитів: `AbortSignal` із `queryFn` → `apiRequest` → `fetch`; `useProduct` змінює ключ за id.
@@ -498,7 +509,7 @@ Gibson Les Paul Standard і Gibson ES-335 залишені з локальним
 ### C — зроблено
 
 - Спільний стан у Zustand (за §2 бібліотека стану замінює `useReducer`/Context): кошик, обране, UI.
-- Власні хуки: `useCartDetails`, `useCatalogFilters`, `useDocumentTitle`, `useProducts`, `useProduct`, `useScrollToTop`.
+- Власні хуки: `useCartDetails`, `useCatalogFilters`, `useDocumentTitle`, `useProducts`, `useProduct`, `useScrollToTop`, `useCheckout`, `useHeroShowcase`, `useSelect`, `useSplitTransitionController`.
 - Форма React Hook Form + Zod із POST-запитом, `aria-invalid`, `aria-describedby`, фокусом на першій помилці, банером серверної помилки й success-екраном.
 - axe-core без порушень на всіх маршрутах і відкритих панелях.
 - Mermaid-діаграма потоку даних.
@@ -512,18 +523,19 @@ Gibson Les Paul Standard і Gibson ES-335 залишені з локальним
 
 - TanStack Query замість власного коду запитів: `useQuery` з ключами `['products']` і `['products', 'detail', id]`, `useMutation` для форми чекауту, `invalidateQueries({ queryKey: ['products'] })` після успіху; `AbortSignal` передається у `fetch`.
 - Мемоізація `ProductCard` через `React.memo`, проблема знайдена й виміряна React Profiler: 48 → 0 рендерів карток, `actualDuration` 27.4 → 3.6 мс (числа «до/після» — вище).
-- Тести Vitest 5 + React Testing Library: 6 файлів, 13 тестів; `npm test` проходить; форма й асинхронні запити перевіряються з підміненим API, зокрема на рівні `App`.
-- TypeScript зі `strict: true`, без `any`; типізовано пропси, стан, форму, відповіді API та 3D-сцену; `tsc --noEmit` без помилок, входить у `npm run build`.
+- Тести Vitest 5 + React Testing Library: 5 файлів, 11 тестів; `npm test` проходить; форма й асинхронні запити перевіряються з підміненим API, Next-навігація — через моки `next/navigation` і `next/link`.
+- TypeScript зі `strict: true`, без `any`; типізовано пропси, стан, форму, відповіді API та 3D-сцену; `tsc --noEmit` без помилок, входить у `next build`.
 
 ## Що залишилося зробити вручну
 
-1. Прогнати axe DevTools у Chrome на задеплоєному сайті й додати скріншот у README.
-2. Підготувати дві презентації за темами лекцій (для рівнів C/B) й узгодити їх із викладачем; підготуватися до усного захисту.
-3. На захисті бути готовим наживо змінити код без AI-агента (наприклад, додати фільтр або підняти стан).
+1. Запушити локальний коміт у GitHub (push потребує повторної авторизації Git Credential Manager; production уже оновлено через Vercel CLI).
+2. Прогнати axe DevTools у Chrome на задеплоєному сайті й додати скріншот у README.
+3. Підготувати дві презентації за темами лекцій (для рівнів C/B) й узгодити їх із викладачем; підготуватися до усного захисту.
+4. На захисті бути готовим наживо змінити код без AI-агента (наприклад, додати фільтр або підняти стан).
 
 ## Використання AI
 
 - Дизайн-макет: Juice (генерація HTML/CSS-концепту).
-- Реалізація: OpenCode з моделлю DeepSeek — каркас Vite, компоненти, стилі, валідація, перевірки. Оновлення до рівня A (міграція на строгий TypeScript, TanStack Query, публічний REST API замість MSW, тести Vitest + RTL, вимірювання React Profiler, реструктуризація компонентів, README) виконано в OpenCode з моделлю DeepSeek V4.1 Flash; усі зміни перевірено `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test`, `npm run build` і ручними сценаріями в браузері (каталог, товар, кошик, замовлення через DummyJSON, axe-core 4.10.2).
+- Реалізація: OpenCode з моделлю DeepSeek — каркас, компоненти, стилі, валідація, перевірки. Оновлення до рівня A (строгий TypeScript, TanStack Query, публічний REST API, тести Vitest + RTL, вимірювання React Profiler, реструктуризація компонентів і стану) та міграція з Vite/React Router на Next.js 16 App Router виконано в OpenCode з моделлю DeepSeek V4.1 Flash; зміни перевірено `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test`, `npm run build` і ручними сценаріями в браузері (каталог, пошук, товар, кошик, checkout, 3D-карусель, axe-core 4.10.2).
 - Зображення: Open Icecat для 10 товарів, локальні рендери Juice для Gibson, редакційні фото Unsplash; обробка та складання — Sharp поза застосунком.
 - 3D: моделі надані автором проєкту; оптимізація `gltf-transform`, сцена й освітлення — React Three Fiber + Drei.

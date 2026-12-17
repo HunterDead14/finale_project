@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { CartLineItem } from '../components/cart/CartLineItem';
 import { CartSummary } from '../components/cart/CartSummary';
 import { EmptyState } from '../components/ui/EmptyState';
@@ -40,7 +40,7 @@ export default function CartPage() {
           <h1 className="page-title">Кошик</h1>
         </div>
         <EmptyState title="Тиша. Час обрати свій звук." text="У кошику поки немає інструментів.">
-          <Link to="/catalog" className="btn-secondary empty-action">
+          <Link href="/catalog" className="btn-secondary empty-action">
             До колекції
           </Link>
         </EmptyState>
@@ -55,7 +55,7 @@ export default function CartPage() {
           <span className="eyebrow">Крок 01</span>
           <h1 className="page-title">Кошик</h1>
         </div>
-        <Link to="/catalog" className="text-link">
+        <Link href="/catalog" className="text-link">
           Продовжити покупки
         </Link>
       </div>

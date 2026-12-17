@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { BrandMark } from '../ui/BrandMark';
 
 export function Footer() {
@@ -14,10 +14,10 @@ export function Footer() {
 
         <nav className="footer-col" aria-label="Каталог">
           <h2 className="footer-heading">Каталог</h2>
-          <Link to="/catalog">Усі інструменти</Link>
-          <Link to={`/catalog?category=${encodeURIComponent('Гітари')}`}>Гітари</Link>
-          <Link to={`/catalog?category=${encodeURIComponent('Клавішні')}`}>Клавішні</Link>
-          <Link to={`/catalog?category=${encodeURIComponent('Студія')}`}>Студія</Link>
+          <Link href="/catalog">Усі інструменти</Link>
+          <Link href={`/catalog?category=${encodeURIComponent('Гітари')}`}>Гітари</Link>
+          <Link href={`/catalog?category=${encodeURIComponent('Клавішні')}`}>Клавішні</Link>
+          <Link href={`/catalog?category=${encodeURIComponent('Студія')}`}>Студія</Link>
         </nav>
 
         <div className="footer-col">
@@ -30,10 +30,10 @@ export function Footer() {
 
         <div className="footer-col">
           <h2 className="footer-heading">Сервіс</h2>
-          <Link to="/cart">Кошик</Link>
-          <Link to="/favorites">Обране</Link>
-          <Link to="/about">Про ательє</Link>
-          <Link to="/checkout">Оформлення</Link>
+          <Link href="/cart">Кошик</Link>
+          <Link href="/favorites">Обране</Link>
+          <Link href="/about">Про ательє</Link>
+          <Link href="/checkout">Оформлення</Link>
         </div>
       </div>
 

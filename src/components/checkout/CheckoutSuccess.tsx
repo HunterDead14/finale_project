@@ -1,5 +1,5 @@
 import { Check } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import type { OrderResponse } from '../../types/order';
 import { formatPrice } from '../../utils/format';
 
@@ -22,7 +22,7 @@ export function CheckoutSuccess({ order }: CheckoutSuccessProps) {
             <strong>{formatPrice(order.total)}</strong> прийнято. Ми зв’яжемося протягом години, щоб
             підтвердити деталі доставки.
           </p>
-          <Link to="/catalog" className="btn-primary">
+          <Link href="/catalog" className="btn-primary">
             До колекції
           </Link>
         </div>

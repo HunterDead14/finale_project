@@ -1,5 +1,7 @@
+import { Suspense } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Heart, Menu } from 'lucide-react';
-import { Link, NavLink } from 'react-router-dom';
 import { selectCartCount, useCartStore } from '../../store/cartStore';
 import { selectFavoritesCount, useFavoritesStore } from '../../store/favoritesStore';
 import { selectIsCartOpen, selectIsMenuOpen, useUiStore } from '../../store/uiStore';
@@ -8,6 +10,7 @@ import { BrandMark } from '../ui/BrandMark';
 import { HeaderSearch } from './HeaderSearch';
 
 export function Header() {
+  const pathname = usePathname();
   const totalQty = useCartStore(selectCartCount);
   const favoritesCount = useFavoritesStore(selectFavoritesCount);
   const isCartOpen = useUiStore(selectIsCartOpen);
@@ -15,44 +18,41 @@ export function Header() {
   const openCart = useUiStore((state) => state.openCart);
   const openMenu = useUiStore((state) => state.openMenu);
 
+  const linkClass = (href: string, end = false) => {
+    const isActive = end ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+    return `nav-link${isActive ? ' is-active' : ''}`;
+  };
+
   return (
     <header className="app-header">
       <div className="header-inner">
         <BrandMark />
 
         <nav className="primary-nav" aria-label="Основна навігація">
-          <NavLink
-            to="/"
-            end
-            className={({ isActive }) => `nav-link${isActive ? ' is-active' : ''}`}
-          >
+          <Link href="/" className={linkClass('/', true)}>
             Головна
-          </NavLink>
-          <NavLink
-            to="/catalog"
-            className={({ isActive }) => `nav-link${isActive ? ' is-active' : ''}`}
-          >
+          </Link>
+          <Link href="/catalog" className={linkClass('/catalog')}>
             Каталог
-          </NavLink>
-          <Link to={`/catalog?category=${encodeURIComponent('Гітари')}`} className="nav-link">
+          </Link>
+          <Link href={`/catalog?category=${encodeURIComponent('Гітари')}`} className="nav-link">
             Гітари
           </Link>
-          <Link to={`/catalog?category=${encodeURIComponent('Клавішні')}`} className="nav-link">
+          <Link href={`/catalog?category=${encodeURIComponent('Клавішні')}`} className="nav-link">
             Клавішні
           </Link>
-          <NavLink
-            to="/about"
-            className={({ isActive }) => `nav-link${isActive ? ' is-active' : ''}`}
-          >
+          <Link href="/about" className={linkClass('/about')}>
             Ательє
-          </NavLink>
+          </Link>
         </nav>
 
         <div className="header-actions">
-          <HeaderSearch />
+          <Suspense fallback={<span className="search-inline" aria-hidden="true" />}>
+            <HeaderSearch />
+          </Suspense>
 
           <Link
-            to="/favorites"
+            href="/favorites"
             className="icon-btn favorites-link"
             aria-label={favoritesCount ? `Обране, ${formatItems(favoritesCount)}` : 'Обране'}
           >

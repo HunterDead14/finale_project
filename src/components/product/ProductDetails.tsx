@@ -1,5 +1,5 @@
 import { ArrowLeft, Star } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import type { Product } from '../../types/catalog';
 import { formatPrice } from '../../utils/format';
 import { ProductGallery } from './ProductGallery';
@@ -16,7 +16,7 @@ export function ProductDetails({ product, related }: ProductDetailsProps) {
   return (
     <div className="page-shell product-page">
       <nav className="breadcrumbs" aria-label="Навігаційний ланцюжок">
-        <Link to="/catalog">Колекція</Link>
+        <Link href="/catalog">Колекція</Link>
         <span aria-hidden="true">/</span>
         <span aria-current="page">{product.name}</span>
       </nav>
@@ -73,7 +73,7 @@ export function ProductDetails({ product, related }: ProductDetailsProps) {
             </details>
           </div>
 
-          <Link to="/catalog" className="back-link">
+          <Link href="/catalog" className="back-link">
             <ArrowLeft size={14} aria-hidden="true" /> Повернутися до колекції
           </Link>
         </div>

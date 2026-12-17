@@ -1,5 +1,5 @@
-import { brands, categories, categoryCounts, products } from './data/products.ts';
-import type { Product, ProductsResponse } from '../src/types/catalog.ts';
+import { brands, categories, categoryCounts, products } from './data/products';
+import type { Product, ProductsResponse } from '../src/types/catalog';
 
 const JSON_HEADERS = {
   'Content-Type': 'application/json; charset=utf-8',

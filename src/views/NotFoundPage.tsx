@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 export default function NotFoundPage() {
@@ -16,7 +16,7 @@ export default function NotFoundPage() {
           Можливо, її перенесли, видалили або вона ніколи не існувала. Повернімося до колекції — там
           точно є щось варте уваги.
         </p>
-        <Link to="/catalog" className="btn-primary">
+        <Link href="/catalog" className="btn-primary">
           Повернутися до колекції
         </Link>
       </div>

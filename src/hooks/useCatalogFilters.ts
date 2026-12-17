@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import type { Product } from '../types/catalog';
 import {
   filterCatalogProducts,
@@ -41,7 +41,9 @@ export interface CatalogFiltersResult {
  * Хук лише читає/оновлює query-параметри й делегує фільтрацію чистій функції.
  */
 export function useCatalogFilters(products: Product[] = []): CatalogFiltersResult {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
 
   const category = searchParams.get('category') ?? 'all';
   const brands = searchParams.getAll('brand');
@@ -52,9 +54,10 @@ export function useCatalogFilters(products: Product[] = []): CatalogFiltersResul
   const sort = parseSortOption(searchParams.get('sort'));
 
   const update = (mutate: (next: URLSearchParams) => void) => {
-    const next = new URLSearchParams(searchParams);
+    const next = new URLSearchParams(searchParams.toString());
     mutate(next);
-    setSearchParams(next, { replace: true });
+    const query = next.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
   };
 
   const setCategory = (value: string) =>
@@ -97,7 +100,7 @@ export function useCatalogFilters(products: Product[] = []): CatalogFiltersResul
       else next.set('sort', value);
     });
 
-  const resetAll = () => setSearchParams({}, { replace: true });
+  const resetAll = () => router.replace(pathname, { scroll: false });
 
   const filteredProducts = useMemo(
     () =>

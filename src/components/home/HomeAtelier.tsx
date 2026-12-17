@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { Reveal } from '../ui/Reveal';
 
 export function HomeAtelier() {
@@ -26,7 +26,7 @@ export function HomeAtelier() {
             N!KO — це шоурум, де можна затриматися, послухати інструмент і обрати свій звук без
             поспіху. Приватний показ — за записом.
           </p>
-          <Link to="/about" className="btn-secondary">
+          <Link href="/about" className="btn-secondary">
             Історія ательє
           </Link>
         </Reveal>

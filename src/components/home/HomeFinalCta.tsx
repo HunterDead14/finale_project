@@ -13,7 +13,7 @@ export function HomeFinalCta() {
             Колекція інструментів і студійного обладнання, відібраних для сцени, студії та дому.
             Приходьте слухати — або почніть з каталогу.
           </p>
-          <SplitLink to="/catalog" className="btn-primary home-final-cta">
+          <SplitLink href="/catalog" className="btn-primary home-final-cta">
             Перейти до каталогу <ArrowRight size={16} aria-hidden="true" />
           </SplitLink>
           <p className="home-final-note">Приватний показ · Київ · за записом</p>

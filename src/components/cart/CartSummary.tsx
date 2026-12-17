@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { formatPrice } from '../../utils/format';
 
 interface CartSummaryProps {
@@ -21,7 +21,7 @@ export function CartSummary({ subtotal }: CartSummaryProps) {
         <span>До сплати</span>
         <span aria-live="polite">{formatPrice(subtotal)}</span>
       </div>
-      <Link to="/checkout" className="btn-primary summary-cta">
+      <Link href="/checkout" className="btn-primary summary-cta">
         Оформити замовлення
       </Link>
       <p className="summary-note">Оплата при отриманні або за реквізитами.</p>

@@ -1,22 +1,28 @@
+'use client';
+
 import type { ChangeEvent } from 'react';
 import { Search } from 'lucide-react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 export function HeaderSearch() {
-  const [searchParams] = useSearchParams();
-  const location = useLocation();
-  const navigate = useNavigate();
-  const isCatalog = location.pathname === '/catalog';
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
+  const router = useRouter();
+  const isCatalog = pathname === '/catalog';
   const value = isCatalog ? (searchParams.get('q') ?? '') : '';
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const next = new URLSearchParams(isCatalog ? searchParams : undefined);
+    const next = new URLSearchParams(isCatalog ? searchParams.toString() : undefined);
     const nextValue = event.target.value;
 
     if (nextValue) next.set('q', nextValue);
     else next.delete('q');
 
-    navigate({ pathname: '/catalog', search: next.toString() }, { replace: isCatalog });
+    const query = next.toString();
+    const url = query ? `/catalog?${query}` : '/catalog';
+
+    if (isCatalog) router.replace(url, { scroll: false });
+    else router.push(url);
   };
 
   return (

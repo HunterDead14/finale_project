@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { Drawer } from '../ui/Drawer';
 import { selectIsMenuOpen, useUiStore } from '../../store/uiStore';
 
@@ -20,22 +20,22 @@ export function MobileMenu() {
 
       <Drawer.Body>
         <nav className="mobile-nav" aria-label="Мобільна навігація">
-          <Link to="/" onClick={closeMenu}>
+          <Link href="/" onClick={closeMenu}>
             Головна
           </Link>
-          <Link to="/catalog" onClick={closeMenu}>
+          <Link href="/catalog" onClick={closeMenu}>
             Каталог
           </Link>
-          <Link to={`/catalog?category=${encodeURIComponent('Гітари')}`} onClick={closeMenu}>
+          <Link href={`/catalog?category=${encodeURIComponent('Гітари')}`} onClick={closeMenu}>
             Гітари
           </Link>
-          <Link to={`/catalog?category=${encodeURIComponent('Клавішні')}`} onClick={closeMenu}>
+          <Link href={`/catalog?category=${encodeURIComponent('Клавішні')}`} onClick={closeMenu}>
             Клавішні
           </Link>
-          <Link to="/favorites" onClick={closeMenu}>
+          <Link href="/favorites" onClick={closeMenu}>
             Обране
           </Link>
-          <Link to="/about" onClick={closeMenu}>
+          <Link href="/about" onClick={closeMenu}>
             Ательє
           </Link>
         </nav>

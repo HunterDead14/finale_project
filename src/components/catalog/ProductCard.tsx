@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { Heart } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { useCartStore } from '../../store/cartStore';
 import { useFavoritesStore } from '../../store/favoritesStore';
 import { useUiStore } from '../../store/uiStore';
@@ -36,7 +36,7 @@ export const ProductCard = memo(function ProductCard({ product }: ProductCardPro
     <article className="product-card">
       <div className="card-media">
         <Link
-          to={`/product/${product.id}`}
+          href={`/product/${product.id}`}
           className="card-media-link"
           aria-label={`Переглянути ${product.name}`}
         >
@@ -68,7 +68,7 @@ export const ProductCard = memo(function ProductCard({ product }: ProductCardPro
           </span>
         </div>
         <h3 className="card-name">
-          <Link to={`/product/${product.id}`}>{product.name}</Link>
+          <Link href={`/product/${product.id}`}>{product.name}</Link>
         </h3>
         <span className="card-price">{formatPrice(product.price)}</span>
       </div>

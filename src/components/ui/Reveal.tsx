@@ -10,14 +10,16 @@ type RevealStyle = CSSProperties & { '--reveal-delay': string };
 
 export function Reveal({ children, delay = 0, className = '' }: RevealProps) {
   const ref = useRef<HTMLDivElement | null>(null);
-  const [isVisible, setIsVisible] = useState(
-    () => typeof window === 'undefined' || !('IntersectionObserver' in window),
-  );
+  const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
     const element = ref.current;
     if (!element) return undefined;
-    if (!('IntersectionObserver' in window)) return undefined;
+
+    if (typeof IntersectionObserver === 'undefined') {
+      const timer = window.setTimeout(() => setIsVisible(true), 0);
+      return () => window.clearTimeout(timer);
+    }
 
     const observer = new IntersectionObserver(
       ([entry]) => {

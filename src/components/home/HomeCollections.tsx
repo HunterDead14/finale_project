@@ -60,7 +60,7 @@ export function HomeCollections() {
           {COLLECTIONS.map((collection, index) => (
             <Reveal key={collection.title} delay={index * 90}>
               <SplitLink
-                to={`/catalog?category=${encodeURIComponent(collection.category)}`}
+                href={`/catalog?category=${encodeURIComponent(collection.category)}`}
                 className="collection-card"
               >
                 <img

@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams } from 'next/navigation';
 import { ErrorState } from '../components/ui/ErrorState';
 import { PageLoader } from '../components/ui/PageLoader';
 import { ProductDetails } from '../components/product/ProductDetails';
@@ -9,7 +9,8 @@ import { useProducts } from '../hooks/useProducts';
 import NotFoundPage from './NotFoundPage';
 
 export default function ProductPage() {
-  const { id } = useParams<{ id: string }>();
+  const params = useParams<{ id?: string }>();
+  const id = typeof params.id === 'string' ? params.id : undefined;
   const { status, product, error, retry } = useProduct(id);
   const { data: catalog } = useProducts();
 

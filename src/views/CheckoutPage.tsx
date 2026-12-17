@@ -1,5 +1,5 @@
 import { FormProvider } from 'react-hook-form';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { CheckoutContactSection } from '../components/checkout/CheckoutContactSection';
 import { CheckoutDeliverySection } from '../components/checkout/CheckoutDeliverySection';
 import { CheckoutOrderSummary } from '../components/checkout/CheckoutOrderSummary';
@@ -52,7 +52,7 @@ export default function CheckoutPage() {
         <div className="page-shell checkout-page-inner">
           <h1 className="checkout-title">Оформлення</h1>
           <EmptyState title="Кошик порожній." text="Додайте інструмент, щоб перейти до оформлення.">
-            <Link to="/catalog" className="btn-secondary empty-action">
+            <Link href="/catalog" className="btn-secondary empty-action">
               До колекції
             </Link>
           </EmptyState>

@@ -1,5 +1,5 @@
 import { Trash2 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import type { CartLine } from '../../hooks/useCartDetails';
 import { formatPrice } from '../../utils/format';
 import { QuantityStepper } from '../ui/QuantityStepper';
@@ -16,13 +16,13 @@ export function CartLineItem({ line, onDecrement, onIncrement, onRemove }: CartL
 
   return (
     <li className="cart-line">
-      <Link to={`/product/${product.id}`} className="cart-line-media">
+      <Link href={`/product/${product.id}`} className="cart-line-media">
         <img src={product.image} alt={product.imageAlt} loading="lazy" decoding="async" />
       </Link>
 
       <div className="cart-line-info">
         <span className="cart-item-brand">{product.brand}</span>
-        <Link to={`/product/${product.id}`} className="cart-line-name">
+        <Link href={`/product/${product.id}`} className="cart-line-name">
           {product.name}
         </Link>
         <span className="cart-line-meta">{product.inStock ? 'В наявності' : 'Під замовлення'}</span>

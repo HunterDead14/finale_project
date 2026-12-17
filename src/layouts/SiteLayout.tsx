@@ -1,14 +1,14 @@
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { CartDrawer } from '../components/layout/CartDrawer';
 import { Footer } from '../components/layout/Footer';
 import { Header } from '../components/layout/Header';
 import { MobileMenu } from '../components/layout/MobileMenu';
+import { PageTransition } from '../components/ui/PageTransition';
 import { Toast } from '../components/ui/Toast';
 import { useScrollToTop } from '../hooks/useScrollToTop';
 import { useUiStore } from '../store/uiStore';
-import { PageOutlet } from './PageOutlet';
 
-export function SiteLayout() {
+export function SiteLayout({ children }: { children: ReactNode }) {
   useScrollToTop();
 
   const closePanels = useUiStore((state) => state.closePanels);
@@ -24,7 +24,7 @@ export function SiteLayout() {
       <Header />
 
       <main id="main-content" className="app-main" tabIndex={-1}>
-        <PageOutlet fallbackLabel="Завантажуємо сторінку…" />
+        <PageTransition>{children}</PageTransition>
       </main>
 
       <Footer />

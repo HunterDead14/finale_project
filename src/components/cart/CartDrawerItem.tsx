@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import type { CartLine } from '../../hooks/useCartDetails';
 import { formatPrice } from '../../utils/format';
 import { QuantityStepper } from '../ui/QuantityStepper';
@@ -21,7 +21,7 @@ export function CartDrawerItem({ line, onDecrement, onIncrement, onClose }: Cart
       <div className="cart-item-info">
         <div>
           <div className="cart-item-brand">{product.brand}</div>
-          <Link to={`/product/${product.id}`} className="cart-item-name" onClick={onClose}>
+          <Link href={`/product/${product.id}`} className="cart-item-name" onClick={onClose}>
             {product.name}
           </Link>
         </div>

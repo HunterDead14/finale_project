@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { EmptyState } from '../components/ui/EmptyState';
 import { ErrorState } from '../components/ui/ErrorState';
 import { PageLoader } from '../components/ui/PageLoader';
@@ -34,7 +34,7 @@ export default function FavoritesPage() {
           title="Поки що порожньо."
           text="Зберігайте інструменти, до яких хочеться повернутися."
         >
-          <Link to="/catalog" className="btn-secondary empty-action">
+          <Link href="/catalog" className="btn-secondary empty-action">
             До колекції
           </Link>
         </EmptyState>

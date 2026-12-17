@@ -1,8 +1,8 @@
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 
 export function BrandMark() {
   return (
-    <Link to="/" className="brand-mark">
+    <Link href="/" className="brand-mark">
       <span className="brand-wordmark">
         N<span className="accent-bang">!</span>KO
       </span>

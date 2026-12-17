@@ -6,12 +6,14 @@ import { useCartStore } from '../../store/cartStore';
 import { useFavoritesStore } from '../../store/favoritesStore';
 import { useUiStore } from '../../store/uiStore';
 import { productsResponseFixture } from '../../test/fixtures';
+import { resetNextNavigation } from '../../test/nextNavigationMock';
 import { createTestQueryClient, renderWithProviders } from '../../test/render';
 import { CartDrawer } from './CartDrawer';
 import { Header } from './Header';
 
 describe('Спільний стан Zustand і Compound Components', () => {
   beforeEach(() => {
+    resetNextNavigation('/catalog');
     useCartStore.setState({ items: [{ id: 1, qty: 2 }] });
     useFavoritesStore.setState({ ids: [] });
     useUiStore.setState({ isCartOpen: false, isMenuOpen: false, toast: '' });
@@ -29,6 +31,10 @@ describe('Спільний стан Zustand і Compound Components', () => {
       </>,
       { queryClient },
     );
+
+    const catalogLink = screen.getByRole('link', { name: 'Каталог' });
+    expect(catalogLink).toHaveAttribute('href', '/catalog');
+    expect(catalogLink).toHaveClass('is-active');
 
     const cartTrigger = screen.getByRole('button', { name: /Кошик/ });
     expect(cartTrigger).toHaveTextContent('2');

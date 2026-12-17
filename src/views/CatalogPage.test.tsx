@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { getProducts } from '../api/products';
 import type { ProductsResponse } from '../types/catalog';
 import { productsResponseFixture } from '../test/fixtures';
+import { resetNextNavigation } from '../test/nextNavigationMock';
 import { renderWithProviders } from '../test/render';
 import CatalogPage from './CatalogPage';
 
@@ -17,6 +18,7 @@ const mockedGetProducts = vi.mocked(getProducts);
 describe('CatalogPage — асинхронний список із підміненим API', () => {
   beforeEach(() => {
     mockedGetProducts.mockReset();
+    resetNextNavigation('/catalog');
   });
 
   it('показує стан завантаження, а потім рендерить список з відповіді API', async () => {
@@ -36,6 +38,10 @@ describe('CatalogPage — асинхронний список із підмін�
     expect(await screen.findByRole('heading', { name: 'Fender Vintera' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Yamaha P-125' })).toBeInTheDocument();
     expect(screen.getByText('2 моделі')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Fender Vintera' })).toHaveAttribute(
+      'href',
+      '/product/1',
+    );
     expect(mockedGetProducts).toHaveBeenCalledTimes(1);
   });
 

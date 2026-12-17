@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 export default function AboutPage() {
@@ -7,7 +7,7 @@ export default function AboutPage() {
   return (
     <div className="page-shell about-page">
       <nav className="breadcrumbs" aria-label="Навігаційний ланцюжок">
-        <Link to="/catalog">Колекція</Link>
+        <Link href="/catalog">Колекція</Link>
         <span aria-hidden="true">/</span>
         <span aria-current="page">Ательє</span>
       </nav>
@@ -23,7 +23,7 @@ export default function AboutPage() {
             колекціонерів. Ми відбираємо інструменти, які переживуть не один альбом, і перевіряємо
             кожен екземпляр перед тим, як він потрапить до вас.
           </p>
-          <Link to="/catalog" className="btn-primary">
+          <Link href="/catalog" className="btn-primary">
             До колекції
           </Link>
         </div>

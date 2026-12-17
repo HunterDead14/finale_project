@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
-import { useLocation } from 'react-router-dom';
+import { usePathname } from 'next/navigation';
 
 interface PageTransitionProps {
   children: ReactNode;
 }
 
 export function PageTransition({ children }: PageTransitionProps) {
-  const { pathname } = useLocation();
+  const pathname = usePathname();
 
   return (
     <div className="page-transition" key={pathname}>

@@ -1,4 +1,5 @@
-import { Link, useNavigate } from 'react-router-dom';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { CartDrawerItem } from '../cart/CartDrawerItem';
 import { useCartDetails } from '../../hooks/useCartDetails';
 import { useCartStore } from '../../store/cartStore';
@@ -8,15 +9,15 @@ import { Drawer } from '../ui/Drawer';
 import { ErrorState } from '../ui/ErrorState';
 
 export function CartDrawer() {
+  const router = useRouter();
   const isOpen = useUiStore(selectIsCartOpen);
   const closeCart = useUiStore((state) => state.closeCart);
   const setQty = useCartStore((state) => state.setQty);
   const { lines, subtotal, isLoading, error, retry } = useCartDetails();
-  const navigate = useNavigate();
 
   const handleCheckout = () => {
     closeCart();
-    navigate('/checkout');
+    router.push('/checkout');
   };
 
   const isEmpty = lines.length === 0 && !isLoading && !error;
@@ -48,7 +49,7 @@ export function CartDrawer() {
         {isEmpty && (
           <div className="cart-empty">
             <p className="cart-empty-msg">Тиша. Час обрати свій звук.</p>
-            <Link to="/catalog" className="btn-secondary cart-empty-link" onClick={closeCart}>
+            <Link href="/catalog" className="btn-secondary cart-empty-link" onClick={closeCart}>
               До колекції
             </Link>
           </div>
