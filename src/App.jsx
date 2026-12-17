@@ -1,11 +1,11 @@
-import { lazy, useCallback, useEffect, useState } from 'react';
+import { lazy, useCallback, useState } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
+import { PageLoader } from './components/PageLoader';
 import { SplitTransitionProvider } from './components/SplitTransition';
-import { useScrollToTop } from './hooks/useScrollToTop';
+import { useMockApi } from './hooks/useMockApi';
 import { HomeLayout } from './layouts/HomeLayout';
 import { SiteLayout } from './layouts/SiteLayout';
 import HomePage from './pages/HomePage';
-import { useUiStore } from './store/uiStore';
 
 const CatalogPage = lazy(() => import('./pages/CatalogPage'));
 const ProductPage = lazy(() => import('./pages/ProductPage'));
@@ -16,23 +16,23 @@ const AboutPage = lazy(() => import('./pages/AboutPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
 export default function App() {
-  useScrollToTop();
+  const isApiReady = useMockApi();
   const { pathname } = useLocation();
-  const isHome = pathname === '/';
   const [hasSeenIntro, setHasSeenIntro] = useState(() => pathname !== '/');
-  const closeCart = useUiStore((state) => state.closeCart);
-  const closeMenu = useUiStore((state) => state.closeMenu);
 
   const handleIntroSeen = useCallback(() => {
     setHasSeenIntro(true);
   }, []);
 
-  useEffect(() => {
-    if (isHome) {
-      closeCart();
-      closeMenu();
-    }
-  }, [closeCart, closeMenu, isHome]);
+  if (!isApiReady) {
+    return (
+      <div className="app">
+        <main id="main-content" className="app-main" tabIndex={-1}>
+          <PageLoader label="Готуємо сцену…" />
+        </main>
+      </div>
+    );
+  }
 
   return (
     <SplitTransitionProvider>
