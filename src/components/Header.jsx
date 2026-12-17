@@ -1,41 +1,11 @@
-import { Heart, Menu, Search } from 'lucide-react';
-import { Link, NavLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Heart, Menu } from 'lucide-react';
+import { Link, NavLink } from 'react-router-dom';
 import { useCartDetails } from '../hooks/useCartDetails';
 import { useFavoritesStore } from '../store/favoritesStore';
 import { useUiStore } from '../store/uiStore';
 import { formatItems } from '../utils/format';
-
-function HeaderSearch() {
-  const [searchParams] = useSearchParams();
-  const location = useLocation();
-  const navigate = useNavigate();
-  const isCatalog = location.pathname === '/catalog';
-  const value = isCatalog ? (searchParams.get('q') ?? '') : '';
-
-  const handleChange = (event) => {
-    const next = new URLSearchParams(isCatalog ? searchParams : undefined);
-    const value = event.target.value;
-
-    if (value) next.set('q', value);
-    else next.delete('q');
-
-    navigate({ pathname: '/catalog', search: next.toString() }, { replace: isCatalog });
-  };
-
-  return (
-    <label className="search-inline">
-      <Search size={16} aria-hidden="true" />
-      <input
-        type="search"
-        value={value}
-        onChange={handleChange}
-        placeholder="Пошук моделі..."
-        aria-label="Пошук інструментів"
-        autoComplete="off"
-      />
-    </label>
-  );
-}
+import { BrandMark } from './BrandMark';
+import { HeaderSearch } from './HeaderSearch';
 
 export function Header() {
   const { totalQty } = useCartDetails();
@@ -48,12 +18,7 @@ export function Header() {
   return (
     <header className="app-header">
       <div className="header-inner">
-        <Link to="/" className="brand-mark">
-          <span className="brand-wordmark">
-            N<span className="accent-bang">!</span>KO
-          </span>
-          <span className="brand-sub">STORE</span>
-        </Link>
+        <BrandMark />
 
         <nav className="primary-nav" aria-label="Основна навігація">
           <NavLink

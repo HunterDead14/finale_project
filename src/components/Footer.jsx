@@ -1,16 +1,12 @@
 import { Link } from 'react-router-dom';
+import { BrandMark } from './BrandMark';
 
 export function Footer() {
   return (
     <footer className="site-footer">
       <div className="footer-inner">
         <div className="footer-brand">
-          <Link to="/" className="brand-mark">
-            <span className="brand-wordmark">
-              N<span className="accent-bang">!</span>KO
-            </span>
-            <span className="brand-sub">STORE</span>
-          </Link>
+          <BrandMark />
           <p className="footer-note">
             Приватний шоурум інструментів для сцени, студії та колекції.
           </p>

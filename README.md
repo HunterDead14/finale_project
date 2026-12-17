@@ -64,7 +64,13 @@ npm run preview
 ## Оптимізація, layout і API через MSW
 
 - **Layout через React Router**: `src/layouts/HomeLayout.jsx` (без хедера й футера) та `src/layouts/SiteLayout.jsx` (Header, Footer, CartDrawer, MobileMenu, Toast) рендерять `<Outlet />`. `useScrollToTop()` викликається всередині кожного layout, а `SiteLayout` при розмонтуванні закриває кошик і мобільне меню. `App.jsx` містить лише стан інтро, провайдери й декларацію маршрутів.
-- **Компонентний підхід**: `HomePage` більше не є монолітом — він лише компонує `HomeHero`, `HomeBrandMarquee`, `HomeAbout`, `HomeFeatures`, `HomeCollections`, `HomeAtelier`, `HomeFinalCta`, `HomeFooter` та `IntroCurtain`. Кожна секція має власний файл у `src/components/home/` і власний `return`, а дані для неї зберігаються поруч із компонентом.
+- **Компонентний підхід**: великі JSX-файли розділені на окремі компоненти:
+  - `HomePage` компонує `HomeHero`, `HomeBrandMarquee`, `HomeAbout`, `HomeFeatures`, `HomeCollections`, `HomeAtelier`, `HomeFinalCta`, `HomeFooter` та `IntroCurtain`;
+  - `CheckoutPage` — це `CheckoutContactSection`, `CheckoutDeliverySection`, `CheckoutOrderSummary`, `CheckoutSteps`, `CheckoutSuccess`, спільне поле `CheckoutField` і схема `src/schemas/checkoutSchema.js`;
+  - `ProductPage` — це `ProductDetails`, `ProductGallery`, `ProductPurchase`, `ProductSpecs`, `RelatedProducts`;
+  - `IntroCurtain` використовує `IntroScene` та `IntroIcons` (SVG-іконки в окремому файлі);
+  - `Header` і `Footer` використовують спільний `BrandMark`, а пошук винесено в `HeaderSearch`.
+- **Стан**: Zustand відповідає лише за клієнтський стан — `cartStore` (`{ id, qty }`), `favoritesStore` (`ids`) і `uiStore` (`isCartOpen`, `isMenuOpen`, `toast`, `closePanels`). Форма чекауту живе в React Hook Form + `FormProvider`, тому секції форми читають `register`/`errors`/`useWatch` через `useFormContext` без prop drilling. Локальні `useState` залишились тільки для суто локального UI (кількість товару, відкритий Select, фаза інтро). Серверні дані зберігаються в API-хуках `useProducts`/`useProduct`, а не в Zustand.
 - **Code splitting**: усі сторінки, крім головної, завантажуються через `React.lazy` + `Suspense` (`PageLoader`). Важкі залежності форми (`react-hook-form`, `zod`) винесені в окремий чанк `CheckoutPage`, тому основний бандл зменшився.
 - **MSW стартує в App**: `main.jsx` тепер лише монтує `<BrowserRouter><App /></BrowserRouter>`. Хук `useMockApi()` викликається в `App.jsx`, через `src/mocks/start.js` запускає Service Worker і повертає `isApiReady`; поки мок-API стартує, `App` показує `PageLoader`. Це гарантує, що перші `fetch`-запити не підуть раніше, ніж MSW буде готовий.
 - **MSW API**: `src/mocks/handlers.js` описує `GET /api/products`, `GET /api/products/:id` і `POST /api/orders`, а `src/mocks/browser.js` + `public/mockServiceWorker.js` перехоплюють справжні `fetch`-запити (їх видно у вкладці Network). `src/api/http.js` — fetch-клієнт з `AbortSignal`, `ApiError` і базою `VITE_API_URL` або `/api`; `src/api/products.js` містить `getProducts()` / `getProductById()`, `src/api/orders.js` — `createOrder()`.
@@ -124,6 +130,8 @@ flowchart TD
   HomePage --> HomeFinalCta
   HomePage --> HomeFooter
   HomePage --> IntroCurtain
+  IntroCurtain --> IntroScene
+  IntroScene --> IntroIcons["IntroIcons (SVG)"]
 
   HomeAbout --> Reveal
   HomeFeatures --> Reveal
@@ -148,13 +156,30 @@ flowchart TD
   ProductPage --> PageLoader
   ProductPage --> ErrorState
   ProductPage --> NotFoundPage
-  ProductPage --> QuantityStepper
-  ProductPage --> ProductCard
-  CartPage --> EmptyState
+  ProductPage --> ProductDetails
+  ProductDetails --> ProductGallery
+  ProductDetails --> ProductPurchase
+  ProductDetails --> ProductSpecs
+  ProductDetails --> RelatedProducts
+  ProductPurchase --> QuantityStepper
+  RelatedProducts --> ProductCard
+
+  CheckoutPage --> CheckoutSteps
+  CheckoutPage --> FormProvider
+  CheckoutPage --> CheckoutOrderSummary
+  CheckoutPage --> CheckoutSuccess
   CheckoutPage --> EmptyState
+  FormProvider --> CheckoutContactSection
+  FormProvider --> CheckoutDeliverySection
+  CheckoutContactSection --> CheckoutField
+  CheckoutDeliverySection --> CheckoutField
+
+  CartPage --> EmptyState
   FavoritesPage --> EmptyState
 
+  Header --> BrandMark
   Header --> HeaderSearch
+  Footer --> BrandMark
   CartDrawer --> Drawer
   MobileMenu --> Drawer
   Drawer --> DrawerHeader["Drawer.Header / Title / Close"]

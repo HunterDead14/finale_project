@@ -13,16 +13,9 @@ import { useUiStore } from '../store/uiStore';
 export function SiteLayout() {
   useScrollToTop();
 
-  const closeCart = useUiStore((state) => state.closeCart);
-  const closeMenu = useUiStore((state) => state.closeMenu);
+  const closePanels = useUiStore((state) => state.closePanels);
 
-  useEffect(
-    () => () => {
-      closeCart();
-      closeMenu();
-    },
-    [closeCart, closeMenu],
-  );
+  useEffect(() => closePanels, [closePanels]);
 
   return (
     <div className="app">
