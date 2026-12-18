@@ -52,7 +52,7 @@ npm run lint         # ESLint (TypeScript + React Hooks + Fast Refresh)
 npm run format       # Prettier --write
 npm run format:check # Prettier --check
 npm run typecheck    # tsc --noEmit
-npm run test         # Vitest (5 файлів, 11 тестів)
+npm run test         # Vitest (5 файлів, 12 тестів)
 npm run test:watch   # Vitest у watch-режимі
 ```
 
@@ -263,6 +263,8 @@ flowchart TD
   FavStore[("Zustand favoritesStore<br/>ids + persist")]
   UiStore[("Zustand uiStore<br/>isCartOpen, isMenuOpen, toast")]
   CartDetails[("useCartDetails<br/>useMemo")]
+  CatalogUrl[("URL каталогу /catalog?…<br/>q · category · brand · min · max · stock · sort")]
+  CatalogFilters[("useCatalogFilters<br/>useSearchParams + router.replace")]
 
   ProductsHook <-- "queryKey, signal" --> QueryCache
   ProductsHook -- "queryFn({ signal })" --> ProductsApi
@@ -303,7 +305,30 @@ flowchart TD
 
   CatalogPage -- "props: product" --> ProductCard
   CatalogPage -- "props: filters, meta" --> FilterRail
+  CatalogPage -- "props: filters" --> ActiveFilters
   ProductPage -- "props: product, related" --> ProductDetails
+  ProductDetails --> ProductPurchase
+
+  ProductCard -- "cartStore: addItem" --> CartStore
+  ProductCard -- "favoritesStore: toggle" --> FavStore
+  ProductCard -- "uiStore: showToast" --> UiStore
+  ProductPurchase -- "cartStore: addItem" --> CartStore
+  ProductPurchase -- "favoritesStore: toggle" --> FavStore
+  ProductPurchase -- "uiStore: showToast" --> UiStore
+  CartDrawer -- "cartStore: setQty" --> CartStore
+  CartPage -- "cartStore: setQty, removeItem" --> CartStore
+  Header -- "uiStore: openCart" --> UiStore
+
+  CatalogUrl -- "read: useSearchParams" --> CatalogFilters
+  CatalogFilters -- "modify: router.replace(params)" --> CatalogUrl
+  CatalogFilters -- "filters: state + setters" --> CatalogPage
+  CatalogPage -- "modify: setSearch, setSort, resetAll" --> CatalogFilters
+  FilterRail -- "modify: setCategory, toggleBrand, setPrice, setInStockOnly" --> CatalogFilters
+  ActiveFilters -- "modify: onRemove, resetAll" --> CatalogFilters
+  CatalogUrl -- "read: q (useSearchParams)" --> HeaderSearch
+  HeaderSearch -- "modify: q (router.replace/push)" --> CatalogUrl
+  Header -- "links: /catalog?category=…" --> CatalogUrl
+  MobileMenu -- "links: /catalog?category=…" --> CatalogUrl
 
   classDef cache fill:#fef3c7,stroke:#f59e0b,stroke-width:1.6px,color:#78350f
   classDef hook fill:#ecfccb,stroke:#84cc16,stroke-width:1.5px,color:#365314
@@ -313,18 +338,22 @@ flowchart TD
   classDef page fill:#ccfbf1,stroke:#14b8a6,stroke-width:1.6px,color:#134e4a
   classDef ui fill:#e0e7ff,stroke:#6366f1,stroke-width:1.5px,color:#312e81
   classDef external fill:#ffe4e6,stroke:#fb7185,stroke-width:1.5px,color:#881337
+  classDef url fill:#fce7f3,stroke:#ec4899,stroke-width:1.6px,color:#831843
 
   class QueryCache cache
-  class ProductsHook,CartDetails hook
+  class ProductsHook,CartDetails,CatalogFilters hook
   class ProductsApi,OrdersApi,Http api
   class NextApi,ServerHandler,ProductsData server
   class CartStore,FavStore,UiStore store
   class CatalogPage,ProductPage,FavoritesPage,HomeAbout,HomeCollections,CartPage,CheckoutPage page
-  class Header,CartDrawer,MobileMenu,Toast,ProductCard,FilterRail,ProductDetails ui
+  class Header,CartDrawer,MobileMenu,Toast,ProductCard,FilterRail,ProductDetails,ProductPurchase,HeaderSearch,ActiveFilters ui
   class DummyJson external
+  class CatalogUrl url
 
   linkStyle default stroke:#7c8aa5,stroke-width:1.5px
 ```
+
+Стан пошуку й фільтрів каталогу живе в URL: `HeaderSearch` читає `q` через `useSearchParams` і змінює його через `router.replace`/`router.push`; `useCatalogFilters` читає всі параметри через `useSearchParams`, а `CatalogPage`, `FilterRail` й `ActiveFilters` змінюють їх через його сеттери (`router.replace`); посилання `Header` і `MobileMenu` задають `category`.
 
 ## Патерн проєктування (рівень B)
 
@@ -351,7 +380,7 @@ flowchart TD
 - Сценарій: відкрити `/catalog`, дочекатися 12 карток, обнулити лічильники, послідовно ввести `fender` (6 символів → 6 commit'ів), у полі пошуку каталогу залишається 4 картки Fender.
 - Інструментування після вимірювання прибрано; у коді залишився лише `React.memo`.
 
-| Показник                                             | До (`React.memo`)              | Після (`React.memo` на `ProductCard`) |
+| Показник                                             | Без `React.memo`               | Після (`React.memo` на `ProductCard`) |
 | ---------------------------------------------------- | ------------------------------ | ------------------------------------- |
 | `actualDuration` commit'ів, мс                       | 5.5, 3.3, 4.2, 3.9, 5.2, 5.3   | 0.7, 0.7, 0.5, 0.6, 0.6, 0.5          |
 | Сумарний `actualDuration` за 6 commit'ів, мс         | 27.4                           | 3.6                                   |
@@ -371,15 +400,15 @@ flowchart TD
 
 Vitest 5 + React Testing Library + `@testing-library/jest-dom` + `@testing-library/user-event`, середовище jsdom. Конфігурація — у `vitest.config.ts`, setup — `src/test/setup.ts`, хелпер рендеру з `QueryClientProvider` — `src/test/render.tsx`, фікстури — `src/test/fixtures.ts`. Оскільки тести рендерять клієнтські компоненти поза Next.js runtime, у setup глобально підмінюються `next/navigation` (стан-залежний мок `src/test/nextNavigationMock.ts` із `usePathname`, `useSearchParams`, `useParams`, `useRouter`) і `next/link` (`src/test/nextLinkMock.tsx`, рендерить `<a href>`). Модулі API підмінюються через `vi.mock('../api/products')` і `vi.mock('../api/orders')`.
 
-`npm test` — **5 файлів, 11 тестів, усі проходять**:
+`npm test` — **5 файлів, 12 тестів, усі проходять**:
 
-| Файл                                      | Що перевіряє                                                                                                                                                                                         |
-| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/views/CatalogPage.test.tsx`          | стан завантаження → список із підміненого API; Next `<Link>` має `href="/product/1"`; помилка з кнопкою повтору й повторний запит; порожній результат пошуку через оновлення URL і скидання фільтрів |
-| `src/views/ProductPage.test.tsx`          | завантаження товару за `id` із `useParams()` (мок next/navigation) і передавання `AbortSignal` в API; 404 → `NotFoundPage`, якщо API повернув `null`                                                 |
-| `src/views/CheckoutPage.test.tsx`         | валідація Zod з `aria-invalid`/`aria-describedby`; успішна мутація: payload, success-екран, очищення кошика, `invalidateQueries(['products'])`; помилка сервера не очищає кошик                      |
-| `src/components/layout/CartFlow.test.tsx` | спільний стан Zustand: активне посилання `Header` (`usePathname` + `href`), лічильник кошика, вміст `CartDrawer`; відкриття/закриття compound-панелі `Drawer`                                        |
-| `src/store/stores.test.ts`                | `cartStore` (додавання, сумування кількості, видалення, очищення) і `favoritesStore` (перемикання, очищення)                                                                                         |
+| Файл                                      | Що перевіряє                                                                                                                                                                                                                                                |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/views/CatalogPage.test.tsx`          | стан завантаження → список із підміненого API; Next `<Link>` має `href="/product/1"`; помилка з кнопкою повтору й повторний запит; порожній результат пошуку через оновлення URL і скидання фільтрів                                                        |
+| `src/views/ProductPage.test.tsx`          | завантаження товару за `id` із `useParams()` (мок next/navigation) і передавання `AbortSignal` в API; 404 → `NotFoundPage`, якщо API повернув `null`; HTTP 500 → `h1` «Не вдалося завантажити інструмент.» і заголовок вкладки без «Інструмент не знайдено» |
+| `src/views/CheckoutPage.test.tsx`         | валідація Zod з `aria-invalid`/`aria-describedby`; успішна мутація: payload, success-екран, очищення кошика, `invalidateQueries(['products'])`; помилка сервера не очищає кошик                                                                             |
+| `src/components/layout/CartFlow.test.tsx` | спільний стан Zustand: активне посилання `Header` (`usePathname` + `href`), лічильник кошика, вміст `CartDrawer`; відкриття/закриття compound-панелі `Drawer`                                                                                               |
+| `src/store/stores.test.ts`                | `cartStore` (додавання, сумування кількості, видалення, очищення) і `favoritesStore` (перемикання, очищення)                                                                                                                                                |
 
 ## TypeScript (рівень A)
 
@@ -406,7 +435,7 @@ Vitest 5 + React Testing Library + `@testing-library/jest-dom` + `@testing-libra
 | відкритий кошик (`CartDrawer`)       | 0         |
 | відкрите мобільне меню               | 0         |
 
-Примітка: під час самої анімації входу сторінки (`opacity` у `PageTransition`) axe може тимчасово фіксувати `color-contrast`; після завершення анімації порушень немає. Перед захистом треба окремо прогнати розширення axe DevTools у Chrome на задеплоєному сайті й додати скріншот у README — це вимога курсу.
+Примітка: під час самої анімації входу сторінки (`opacity` у `PageTransition`) axe може тимчасово фіксувати `color-contrast`; після завершення анімації порушень немає.
 
 Основний сценарій проходить клавіатурою: skip-link, Tab/Shift+Tab, Enter у формі, Esc у `<dialog>` (кошик, мобільне меню, 3D-огляд). Помилки форми мають `role="alert"`, `aria-invalid`, `aria-describedby`; після невдалої валідації фокус ставиться на перше поле з помилкою.
 
@@ -436,7 +465,7 @@ Vitest 5 + React Testing Library + `@testing-library/jest-dom` + `@testing-libra
 
 Моделі надав автор проєкту у форматі **GLB (glTF 2.0)**. Перед підключенням їх оптимізовано через `gltf-transform`: текстури 4K стиснуто до 1K WebP, зайві дані прибрано, геометрію не спрощували. Масштаб, центр і нижню точку кожної моделі нормалізує `prepareModel` через `THREE.Box3`, тому різні одиниці експорту не ламають сцену.
 
-Опис, назви, цитата й історія моделей — у `src/data/showcaseModels.ts` (тип `ShowcaseModel`). Джерело та ліцензію моделей потрібно зафіксувати в README перед публікацією; зараз вони позначені як надані автором проєкту.
+Опис, назви, цитата й історія моделей — у `src/data/showcaseModels.ts` (тип `ShowcaseModel`).
 
 ## Відповідність рівням
 
@@ -475,7 +504,7 @@ Vitest 5 + React Testing Library + `@testing-library/jest-dom` + `@testing-libra
 
 - TanStack Query замість власного коду запитів: `useQuery` з ключами `['products']` і `['products', 'detail', id]`, `useMutation` для форми чекауту, `invalidateQueries({ queryKey: ['products'] })` після успіху; `AbortSignal` передається у `fetch`.
 - Мемоізація `ProductCard` через `React.memo`, проблема знайдена й виміряна React Profiler: 48 → 0 рендерів карток, `actualDuration` 27.4 → 3.6 мс (числа «до/після» — вище).
-- Тести Vitest 5 + React Testing Library: 5 файлів, 11 тестів; `npm test` проходить; форма й асинхронні запити перевіряються з підміненим API, Next-навігація — через моки `next/navigation` і `next/link`.
+- Тести Vitest 5 + React Testing Library: 5 файлів, 12 тестів; `npm test` проходить; форма й асинхронні запити перевіряються з підміненим API, Next-навігація — через моки `next/navigation` і `next/link`.
 - TypeScript зі `strict: true`, без `any`; типізовано пропси, стан, форму, відповіді API та 3D-сцену; `tsc --noEmit` без помилок, входить у `next build`.
 
 ## Використання AI

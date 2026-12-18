@@ -25,8 +25,7 @@ function normalizePath(pathname: string): string {
 
 /**
  * Публічний REST API каталогу N!KO Store.
- * Один обробник для Vercel Function (api/products.ts, api/product.ts)
- * і для Vite dev/preview middleware (server/viteApi.ts).
+ * Спільний обробник для Next.js Route Handlers (app/api/products/route.ts, app/api/product/route.ts).
  *
  * GET /api/products      — список інструментів і довідники для фільтрів
  * GET /api/product?id=1  — один інструмент за id

@@ -1,3 +1,5 @@
+'use client';
+
 import Link from 'next/link';
 import { CartLineItem } from '../components/cart/CartLineItem';
 import { CartSummary } from '../components/cart/CartSummary';
@@ -5,11 +7,9 @@ import { EmptyState } from '../components/ui/EmptyState';
 import { ErrorState } from '../components/ui/ErrorState';
 import { PageLoader } from '../components/ui/PageLoader';
 import { useCartDetails } from '../hooks/useCartDetails';
-import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useCartStore } from '../store/cartStore';
 
 export default function CartPage() {
-  useDocumentTitle('Кошик');
   const { lines, subtotal, isLoading, error, retry } = useCartDetails();
   const setQty = useCartStore((state) => state.setQty);
   const removeItem = useCartStore((state) => state.removeItem);

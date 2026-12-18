@@ -1,3 +1,5 @@
+'use client';
+
 import { useMemo } from 'react';
 import { useParams } from 'next/navigation';
 import { ErrorState } from '../components/ui/ErrorState';
@@ -23,6 +25,7 @@ export default function ProductPage() {
 
   let pageTitle = 'Інструмент не знайдено';
   if (status === 'loading') pageTitle = 'Завантаження інструмента';
+  else if (status === 'error') pageTitle = 'Не вдалося завантажити інструмент';
   else if (product) pageTitle = product.name;
 
   useDocumentTitle(pageTitle);
@@ -38,7 +41,12 @@ export default function ProductPage() {
   if (status === 'error') {
     return (
       <div className="page-shell product-page">
-        <ErrorState title="Не вдалося завантажити інструмент." text={error} onRetry={retry} />
+        <ErrorState
+          titleAs="h1"
+          title="Не вдалося завантажити інструмент."
+          text={error}
+          onRetry={retry}
+        />
       </div>
     );
   }

@@ -1,5 +1,3 @@
-'use client';
-
 import type { ReactNode } from 'react';
 import { SiteLayout } from '../../src/layouts/SiteLayout';
 

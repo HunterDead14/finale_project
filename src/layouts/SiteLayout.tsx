@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, type ReactNode } from 'react';
 import { CartDrawer } from '../components/layout/CartDrawer';
 import { Footer } from '../components/layout/Footer';

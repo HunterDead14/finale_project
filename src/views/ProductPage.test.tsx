@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/react';
 import { getProductById, getProducts } from '../api/products';
+import { ApiError } from '../api/http';
 import { productFixtures, productsResponseFixture } from '../test/fixtures';
 import { resetNextNavigation } from '../test/nextNavigationMock';
 import { renderWithProviders } from '../test/render';
@@ -44,5 +45,19 @@ describe('ProductPage — сторінка деталей за параметр�
     renderWithProviders(<ProductPage />);
 
     expect(await screen.findByText('Ця сторінка зійшла зі сцени.')).toBeInTheDocument();
+  });
+
+  it('показує h1 і коректний заголовок вкладки, якщо API повернув 500', async () => {
+    mockedGetProductById.mockRejectedValue(
+      new ApiError('Сервер тимчасово недоступний. Спробуйте ще раз.', { status: 500 }),
+    );
+    resetNextNavigation('/product/1', '', { id: '1' });
+
+    renderWithProviders(<ProductPage />);
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Не вдалося завантажити інструмент.' }),
+    ).toBeInTheDocument();
+    expect(document.title).toBe('Не вдалося завантажити інструмент — N!KO Store');
   });
 });

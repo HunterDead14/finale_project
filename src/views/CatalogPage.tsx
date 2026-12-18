@@ -1,3 +1,5 @@
+'use client';
+
 import { useState } from 'react';
 import { Search } from 'lucide-react';
 import { ActiveFilters } from '../components/catalog/ActiveFilters';
@@ -8,7 +10,6 @@ import { FilterRail } from '../components/catalog/FilterRail';
 import { ProductCard } from '../components/catalog/ProductCard';
 import { Select, type SelectOption } from '../components/ui/Select';
 import { useCatalogFilters } from '../hooks/useCatalogFilters';
-import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useProducts } from '../hooks/useProducts';
 import type { Product } from '../types/catalog';
 import { formatModels } from '../utils/format';
@@ -22,7 +23,6 @@ const SORT_OPTIONS: SelectOption[] = [
 const EMPTY_PRODUCTS: Product[] = [];
 
 export default function CatalogPage() {
-  useDocumentTitle('Колекція');
   const { status, data, error, retry } = useProducts();
   const products = data?.items ?? EMPTY_PRODUCTS;
   const filters = useCatalogFilters(products);

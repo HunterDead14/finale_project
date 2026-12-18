@@ -1,3 +1,5 @@
+'use client';
+
 import { FormProvider } from 'react-hook-form';
 import Link from 'next/link';
 import { CheckoutContactSection } from '../components/checkout/CheckoutContactSection';

@@ -3,7 +3,7 @@ import { ApiError, apiRequest } from './http';
 
 /**
  * GET /api/products — список інструментів і довідники для фільтрів.
- * У production це Vercel Function, у dev/preview — Vite middleware із тим самим обробником.
+ * Обробляється Next.js Route Handler (app/api/products/route.ts) через спільний handleApiRequest.
  */
 export function getProducts({ signal }: { signal?: AbortSignal } = {}): Promise<ProductsResponse> {
   return apiRequest<ProductsResponse>('/products', { signal });

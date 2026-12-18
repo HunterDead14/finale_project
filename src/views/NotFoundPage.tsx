@@ -1,9 +1,8 @@
+'use client';
+
 import Link from 'next/link';
-import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 export default function NotFoundPage() {
-  useDocumentTitle('Сторінку не знайдено');
-
   return (
     <div className="page-shell notfound-page">
       <div className="notfound-inner">

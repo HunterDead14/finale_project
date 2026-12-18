@@ -1,9 +1,8 @@
+'use client';
+
 import Link from 'next/link';
-import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 export default function AboutPage() {
-  useDocumentTitle('Ательє');
-
   return (
     <div className="page-shell about-page">
       <nav className="breadcrumbs" aria-label="Навігаційний ланцюжок">
