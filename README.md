@@ -477,3 +477,10 @@ Vitest 5 + React Testing Library + `@testing-library/jest-dom` + `@testing-libra
 - Мемоізація `ProductCard` через `React.memo`, проблема знайдена й виміряна React Profiler: 48 → 0 рендерів карток, `actualDuration` 27.4 → 3.6 мс (числа «до/після» — вище).
 - Тести Vitest 5 + React Testing Library: 5 файлів, 11 тестів; `npm test` проходить; форма й асинхронні запити перевіряються з підміненим API, Next-навігація — через моки `next/navigation` і `next/link`.
 - TypeScript зі `strict: true`, без `any`; типізовано пропси, стан, форму, відповіді API та 3D-сцену; `tsc --noEmit` без помилок, входить у `next build`.
+
+## Використання AI
+
+- **Дизайн-концепт:** Juice — генерація HTML/CSS-макета у візуальному напрямі «Stage Noir» та локальних рендерів Gibson для товарних карток.
+- **Розробка й рефакторинг:** OpenCode з AI-моделями (DeepSeek V4.1 Flash / DeepSeek) — каркас застосунку, компоненти, хуки, стилі, Zustand-сховища, форма RHF + Zod, інтеграція з API, оптимізація рендеру (`React.memo`, React Profiler), тести Vitest + React Testing Library, перехід на Next.js 16 App Router і TypeScript, README та Mermaid-діаграми.
+- **Перевірка:** усі зміни перевірено автором командами `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test`, `npm run build` і ручними сценаріями в браузері (каталог, пошук, товар, кошик, checkout, 3D-карусель). Результати наведено у відповідних розділах README.
+- **Безпека:** AI-сервіси не викликаються з клієнтського коду, API-ключі та секрети не додаються в бандл; усі використані публічні API не потребують ключів.
